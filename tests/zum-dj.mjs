@@ -1,0 +1,7 @@
+// Vom Terrasseneingang direkt auf den DJ zusteuern (ohne Wegfindung, nur «Richtung DJ drücken») und zuschauen, ob man durch die Menge kommt
+import { chromium } from 'playwright'; import { mkdirSync } from 'node:fs'; import { starteServer, CHROME } from './server.mjs';
+const srv = await starteServer(), br = await chromium.launch(CHROME), O = 'screenshots/sonder'; mkdirSync(O, { recursive: true }); let schlecht = 0;
+await Promise.all([[390, 844], [1440, 900]].map(async ([w, h]) => { const s = await (await br.newContext({ viewport: { width: w, height: h } })).newPage(); await s.goto(srv.url + '?test&fest&szene=party'); await s.waitForFunction(() => window.__spiel && window.__bereit, null, { timeout: 40000 });
+  const r = await s.evaluate(async () => { const g = __spiel, S = g.S, p = S.spieler; g.halt(true); S.wunsch = () => { const dx = 34.7 - p.x, dz = -6 - p.z, l = Math.hypot(dx, dz); return l < 2.2 ? [0, 0] : [dx / l, dz / l]; }; let t = 0, da = null; while (t < 25) { g.schritt(1 / 60); t += 1 / 60; if (da === null && Math.hypot(34.7 - p.x, -6 - p.z) < 3.2) da = +t.toFixed(1); } await new Promise((r) => setTimeout(r, 900)); for (let i = 0; i < 60; i++) g.schritt(1 / 60); g.zeichne(); return { da, x: +p.x.toFixed(1), z: +p.z.toFixed(1) }; });
+  await s.evaluate(() => new Promise((ok) => { __spiel.halt(false); setTimeout(ok, 300); })); await s.screenshot({ path: `${O}/dj-${w}.png` }); if (r.da === null) schlecht++; console.log(r.da === null ? '✗' : '✓', `${w}x${h}`, JSON.stringify(r)); }));
+await br.close(); srv.zu(); process.exit(schlecht ? 1 : 0);

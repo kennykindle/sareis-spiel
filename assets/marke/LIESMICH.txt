@@ -1,0 +1,2 @@
+Optional: Logos (SVG oder PNG) und Schriftdateien eurer Event-Website hier ablegen.
+Ohne Dateien verwendet das Spiel eine Systemschrift und kein Logo.

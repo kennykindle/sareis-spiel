@@ -1,0 +1,12 @@
+node_modules/
+dist/
+screenshots/
+.DS_Store
+.claude/
+# Vorlagen und Arbeitsdateien: bleiben nur auf dem eigenen Computer
+referenzen/
+font/
+tools/farben-pruefen.mjs
+tools/licht-fit.mjs
+bilder-laden.mjs
+PROMPT.md

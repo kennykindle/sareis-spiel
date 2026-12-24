@@ -1,0 +1,6 @@
+// Künstlich langsame Grafik: die Qualitätsautomatik muss Auflösung, Schatten und Gästezahl zurücknehmen
+import { chromium } from 'playwright'; import { starteServer, CHROME } from './server.mjs';
+const srv = await starteServer(), br = await chromium.launch(CHROME); let schlecht = 0;
+await Promise.all([[0, 0, 0], [24, 1, 4], [300, 2, 4]].map(async ([ms, von, bis]) => { const s = await (await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true })).newPage(); await s.goto(srv.url + '?test&szene=party'); await s.waitForFunction(() => window.__spiel && window.__bereit, null, { timeout: 40000 });
+  const r = await s.evaluate(async (ms) => { const R = __spiel.renderer, alt = R.render.bind(R); R.render = (...a) => { const t = performance.now() + ms; alt(...a); while (performance.now() < t); }; await new Promise((ok) => setTimeout(ok, 14000)); const q = __spiel.S.qual; return { stufe: q.stufe, pixel: R.getPixelRatio(), gaeste: __spiel.S.gaeste.anzahl }; }, ms); const ok = r.stufe >= von && r.stufe <= bis; if (!ok) schlecht++; console.log(ok ? '✓' : '✗', `Bremse ${ms} ms`, JSON.stringify(r)); }));
+await br.close(); srv.zu(); process.exit(schlecht ? 1 : 0);
