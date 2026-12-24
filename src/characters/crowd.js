@@ -3,7 +3,7 @@ import { rng, clamp } from '../world/util.js';
 import { Pose } from './figuren.js';
 import { TAENZE, anDerBar, amGelaender, barkeeper, ruhe } from './posen.js';
 import { KOEPFE } from './figure.js';
-import { korridorBerg, DJ, BAR } from '../scenes/wege.js';
+import { korridorBerg, DJ, BAR, GASSE } from '../scenes/wege.js';
 
 /** Verteilt n Gäste über die ganze Terrasse: gleichmässig locker, vor dem DJ etwas dichter. Je weniger Gäste, desto grösser die Abstände, damit keine Ecke leer bleibt */
 export function planeGaeste(n) {
@@ -15,10 +15,12 @@ export function planeGaeste(n) {
   for (const [x, z, d] of [[22.35, -1.98, 2.75], [23.15, -1.9, -2.6], [24.35, -1.95, 2.95]]) neu({ x, z, dreh: d, art: 'bar', fest: true });
   // am Geländer
   for (const [x, z, d] of [[18.6, 5.15, 0.2], [17.7, 5.2, 0.5], [11.4, 5.15, -0.3], [27.2, 4.2, 0.2], [31.4, 3.35, -0.15], [36.75, 0.6, 1.4]]) neu({ x, z, dreh: d, art: 'gelaender', fest: true });
-  const weit = clamp(Math.sqrt(215 / n), 1, 1.6), fest = G.length, auf = (x, z) => korridorBerg.inPolygon(x, z) && x > 8.95 && z > -12.35 && x < 36.7 && Math.hypot(x - BAR.x, z - BAR.z) > 1.15 && !(x > 33 && z > -10 && z < -2);
+  const gasse = (x, z) => { let m = 1e9; for (let i = 1; i < GASSE.length; i++) { const [ax, az] = GASSE[i - 1], [bx, bz] = GASSE[i], k = clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2), 0, 1); m = Math.min(m, Math.hypot(x - ax - k * (bx - ax), z - az - k * (bz - az))); } return m; };
+  const weit = clamp(Math.sqrt(180 / n), 1, 1.6), fest = G.length, auf = (x, z) => korridorBerg.inPolygon(x, z) && x > 8.95 && z > -12.35 && x < 36.7 && Math.hypot(x - BAR.x, z - BAR.z) > 1.15 && !(x > 33 && z > -10 && z < -2);
   for (let i = 0; i < 60000 && G.length < n; i++) {
     const x = 8.9 + r() * 28, z = -12.5 + r() * 17.8, d = Math.hypot(x - 31.6, z - DJ.z); if (!auf(x, z)) continue;
     if (x < 28.3 && z < -7.2 && r() > 0.35) continue; // hinter der Bar sieht man kaum hin
+    const g = gasse(x, z); if (g < 1.55 || (g < 2.6 && r() > 0.3)) continue; // Weg zur Bar: frei, am Rand locker
     if (!frei(x, z, clamp(0.80 + d * 0.010, 0.82, 1.0) * weit * (i > 30000 ? 0.9 : 1))) continue;
     const gesellig = r() < 0.16; neu({ x, z, dreh: zu(x, z) + (r() - 0.5) * (gesellig ? 5 : d > 9 ? 1.5 : 0.9), art: 'tanz', ruhig: r() < 0.05 });
   }

@@ -49,12 +49,13 @@ export const CONFIG = {
   ],
 
   // --- Musik ----------------------------------------------------------------
-  // Eigener Song: Datei als assets/audio/party.mp3 ablegen. Fehlt sie, spielt ein selbst erzeugter Afro-House-Loop.
+  // Eigener Song: Datei als assets/audio/party.mp3 ablegen. Fehlt sie, spielt der mitgelieferte House-Track.
   musik: {
     BPM: 122,             // Tempo deines Songs (Schläge pro Minute), damit die Gäste im Takt tanzen
     START_OFFSET: 0.0,    // Sekunden bis zum ersten Taktschlag in deiner MP3-Datei
     lautstaerke: 0.8,     // Party-Musik, 0 = stumm bis 1 = voll
     geraeusche: 0.5,      // Wind, Schritte und Lift, 0 bis 1
+    erfolg: 0.7,          // Klang beim Erledigen einer Aufgabe, 0 = stumm bis 1 = sehr laut
   },
 
   // --- Tempo ----------------------------------------------------------------
@@ -68,5 +69,5 @@ export const CONFIG = {
   },
 
   // --- Party ----------------------------------------------------------------
-  gaeste: 135,            // Anzahl Gäste auf der Terrasse (135 = gut gefüllt mit Platz zum Laufen, 215 = sehr voll, höchstens 240); auf schwachen Handys automatisch weniger
+  gaeste: 112,            // Anzahl Gäste auf der Terrasse (112 = gut gefüllt, der Weg zur Bar bleibt frei; 180 = sehr voll, höchstens 240); auf schwachen Handys automatisch weniger
 };

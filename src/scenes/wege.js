@@ -19,6 +19,8 @@ export const korridorBerg = new Korridor({
   linie: [[-31.5, 0.95, 1.5], ...wegB.map((p) => [p[0], p[1], p[0] < -29 ? 1.9 : 2.3]), [-3.4, 1.3, 0.8], [-2.4, 1.3, 0.75]], polygon: TERRASSE, loecher: LOECHER,
   ziel: [[-31.5, 0.95], ...wegB, [-3.4, 1.3], [-1.0, 1.7], [0.6, 2.9], [8.2, 2.9], [10.5, 2.6], [19.5, 0.9], [25.2, 0.0], [26.0, -1.6]],
 });
+/** Vom Eingang der Tanzfläche zur Theke: diese Gasse bleibt frei von Tanzenden */
+export const GASSE = [[8.7, 3.4], [10.5, 2.6], [19.5, 0.9], [25.2, 0.0], [26.0, -1.6]];
 /** Hier holt die Figur das Getränk, Blick zur Theke (−z) */
 export const BAR = { x: 26.02, z: -2.62 };
 export const DJ = { x: 34.7, z: -6 };

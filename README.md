@@ -22,7 +22,7 @@ Danach im Browser <http://localhost:5173> öffnen. Zum Testen am Handy im gleich
 2. In [`src/config.js`](src/config.js) unter `musik` das Tempo `BPM` eintragen, damit die Gäste im Takt tanzen. Beginnt der erste Schlag nicht ganz am Anfang, die Sekunden bis dahin bei `START_OFFSET` eintragen.
 3. Neu bauen (siehe unten).
 
-Ohne MP3 spielt das Spiel einen selbst erzeugten Afro-House-Loop (`src/systems/loop.js`).
+Ohne `party.mp3` spielt der mitgelieferte House-Track `assets/audio/house-track.mp3`. Er ist komplett selbst erzeugt, ohne Samples und ohne fremden Song. Wer daran schrauben will: [`tools/track.mjs`](tools/track.mjs) ändern und `node tools/track.mjs` starten (braucht ffmpeg). Wie laut der Klang beim Erledigen einer Aufgabe ist, steht in `src/config.js` bei `erfolg`.
 
 ## Ticket-Link und Texte ändern
 
