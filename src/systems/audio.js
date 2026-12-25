@@ -7,6 +7,15 @@ const K = CONFIG.musik;
 // start: Der Höhepunkt des Tracks fällt so ungefähr auf die Ankunft an der Party.
 const TRACK = { url: trackUrl, bpm: 122, sek: (32 * 4 * 60) / 122, rand: 0.25, start: (6 * 4 * 60) / 122 };
 
+// iPhone und iPad (neuere iPads geben sich als Mac aus)
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+/** Eine Sekunde Stille als WAV-Datei im Speicher */
+function stille(rate) {
+  const n = rate, d = new DataView(new ArrayBuffer(44 + n * 2)), wort = (o, t) => [...t].forEach((z, i) => d.setUint8(o + i, z.charCodeAt(0)));
+  wort(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); wort(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, rate, true); d.setUint32(28, rate * 2, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); wort(36, 'data'); d.setUint32(40, n * 2, true);
+  return URL.createObjectURL(new Blob([d.buffer], { type: 'audio/wav' }));
+}
+
 export class Ton {
   constructor() { this.stumm = false; this.naehe = 0; this.wind = 0; this.liftN = 0; this.uhr0 = performance.now(); this.eigen = !MP3; this.bpm = MP3 ? K.BPM : TRACK.bpm; this.puffer = null; this.t0 = 0; this.ab = 0; }
   /** nach dem Laden der Welt im Hintergrund vorbereiten */
@@ -14,10 +23,18 @@ export class Ton {
     try { this.roh = await (await fetch(MP3 || TRACK.url)).arrayBuffer(); } catch (e) { console.info('Musik nicht verfügbar:', e.message); }
     if (this.ctx) this.starteMusik();
   }
+  /** Damit der Ton auch bei eingeschaltetem Stummschalter kommt: iOS behandelt Web Audio sonst wie einen Klingelton.
+   *  Doppelt gelöst, weil je nach iOS-Version nur eines davon wirkt: Tonart «playback» anmelden, und eine stille Tonspur mitlaufen lassen, die iOS als Musikwiedergabe zählt */
+  medien(an) {
+    try { const A = navigator.audioSession, art = an ? 'playback' : 'auto'; if (A && A.type !== art) A.type = art; } catch { /* ältere Geräte kennen das nicht */ }
+    if (!IOS || !this.ctx) return;
+    if (an && !this.spur) { const a = this.spur = document.createElement('audio'); a.setAttribute('x-webkit-airplay', 'deny'); a.setAttribute('playsinline', ''); a.disableRemotePlayback = true; a.loop = true; a.preload = 'auto'; a.src = stille(this.ctx.sampleRate); }
+    if (an) { if (this.spur.paused) this.spur.play()?.catch(() => { /* klappt bei der nächsten Berührung */ }); } else this.spur?.pause();
+  }
   /** muss direkt aus einer Berührung heraus aufgerufen werden */
   entsperre() {
-    if (this.ctx) { this.ctx.resume?.(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-    try { this.ctx = new A({ latencyHint: 'interactive' }); } catch { return; } const c = this.ctx; c.resume?.();
+    this.medien(!this.stumm); if (this.ctx) { if (this.ctx.state !== 'running') this.ctx.resume?.(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    try { this.ctx = new A({ latencyHint: 'interactive' }); } catch { return; } const c = this.ctx; this.medien(!this.stumm); c.resume?.();
     this.haupt = c.createGain(); this.haupt.gain.value = this.stumm ? 0 : 1; this.haupt.connect(c.destination);
     this.tp1 = c.createBiquadFilter(); this.tp2 = c.createBiquadFilter(); for (const f of [this.tp1, this.tp2]) { f.type = 'lowpass'; f.frequency.value = 280; f.Q.value = 0.5; } this.mg = c.createGain(); this.mg.gain.value = 0; this.tp1.connect(this.tp2).connect(this.mg).connect(this.haupt);
     // Geräusche: ein Rauschpuffer für alles
@@ -35,8 +52,8 @@ export class Ton {
   /** falls party.mp3 nicht lesbar ist, spielt der mitgelieferte Track */
   async bereiteErsatz() { try { this.puffer = await this.ctx.decodeAudioData(await (await fetch(TRACK.url)).arrayBuffer()); } catch { /* dann eben ohne Musik */ }
   }
-  schalte(an) { this.stumm = !an; if (this.haupt) this.haupt.gain.setTargetAtTime(an ? 1 : 0, this.ctx.currentTime, 0.04); }
-  pause(ja) { if (!this.ctx) return; if (ja) this.ctx.suspend?.(); else this.ctx.resume?.(); }
+  schalte(an) { this.stumm = !an; this.medien(an); if (this.haupt) this.haupt.gain.setTargetAtTime(an ? 1 : 0, this.ctx.currentTime, 0.04); }
+  pause(ja) { if (!this.ctx) return; this.medien(!ja && !this.stumm); if (ja) this.ctx.suspend?.(); else this.ctx.resume?.(); }
   /** Taktzeit in Schlägen */
   takt() { if (this.quelle && this.ctx.state === 'running') { const off = this.eigen ? 0 : K.START_OFFSET, t = Math.max(0, this.ctx.currentTime - this.t0 - (this.ctx.outputLatency || this.ctx.baseLatency || 0)) + this.ab; return ((t % this.laenge) - off) * (this.bpm / 60) + Math.floor(t / this.laenge) * Math.round((this.laenge * this.bpm) / 60); } return ((performance.now() - this.uhr0) / 1000) * (this.bpm / 60); }
   /** naehe: 0 weit weg (leise, dumpf) bis 1 auf der Tanzfläche; wind, lift: 0..1 */

@@ -32,20 +32,19 @@ export const CONFIG = {
     ortParty: 'Bergrestaurant Sareis',
     punkte: 'Punkte',
     fertig: 'Alle 100 Punkte geholt',                                  // Aufgabenzeile, wenn alles geschafft ist
-    karteTitel: 'Du bist da. Fehlt nur noch dein Ticket.',             // Titel der Ticketkarte
-    karteTitelFertig: '100 Punkte! Fehlt nur noch dein Ticket.',       // Titel, wenn alle Missionen geschafft sind
+    karteTitel: '100 Punkte! Fehlt nur noch dein Ticket.',             // Titel der Ticketkarte, sie erscheint erst nach allen Aufgaben
     karteInfo: 'Sa, 27. Februar 2027 · 13.00–19.30 Uhr · CHF 50.– inkl. Berg- und Talfahrt · ab 18', // Eventangaben
     ticket: 'Ticket holen',                                            // Hauptknopf
     nochmals: 'Nochmals spielen',                                      // kleiner Knopf neben dem Ticket
   },
 
   // --- Missionen ------------------------------------------------------------
-  // Reihenfolge ist fest. Die Punkte zusammen sollten 100 ergeben.
+  // Reihenfolge ist fest. Die Punkte zusammen sollten 100 ergeben. «hilfe» steht an der Party klein unter der Aufgabe.
   missionen: [
     { id: 'lift', aufgabe: 'Fahr mit dem Lift hoch', geschafft: 'Du bist im Sareis angekommen', punkte: 25 },
     { id: 'party', aufgabe: 'Geh auf die Terrasse zur Party', geschafft: 'Du bist an der Party', punkte: 25 },
-    { id: 'bar', aufgabe: 'Hol dir ein Getränk an der Bar', geschafft: 'Getränk geholt', punkte: 25 },
-    { id: 'tanz', aufgabe: 'Tanz mit der Menge', geschafft: 'Alle 100 Punkte geholt', punkte: 25 },
+    { id: 'bar', aufgabe: 'Hol dir ein Getränk an der Bar', hilfe: 'Lauf zum blauen Pfeil', geschafft: 'Getränk geholt', punkte: 25 },
+    { id: 'tanz', aufgabe: 'Tanz mit der Menge', hilfe: 'Drück auf «Tanzen»', geschafft: 'Alle 100 Punkte geholt', punkte: 25 },
   ],
 
   // --- Musik ----------------------------------------------------------------
@@ -64,7 +63,7 @@ export const CONFIG = {
     laufenBerg: 3.6,      // Laufgeschwindigkeit oben
     liftSekunden: 11.7,   // Dauer der Liftfahrt
     ueberspringenAb: 3,   // nach so vielen Sekunden erscheint «Überspringen»
-    karteNach: 3,         // Sekunden vom Betreten der Terrasse bis zum Ticketknopf
+    karteNach: 2.4,       // Sekunden von der letzten geschafften Aufgabe bis zur Ticketkarte
     pfeilNach: 6,         // nach so vielen Sekunden Stillstand zeigt ein Pfeil den Weg
   },
 

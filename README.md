@@ -1,6 +1,6 @@
 # Anreise zur Après-Ski House-Session
 
-Kleines 3D-Spiel für den Browser: Wähl deine Figur, fahr von Malbun nach Sareis hoch, hol dir an der Party ein Getränk und tanz mit. Vier Missionen geben zusammen 100 Punkte, am Schluss wartet das Ticket. Dauert gut eine Minute, am Handy und am Computer.
+Kleines 3D-Spiel für den Browser: Wähl deine Figur, fahr von Malbun nach Sareis hoch, hol dir an der Party ein Getränk und tanz mit. Vier Missionen geben zusammen 100 Punkte. Erst wenn alle geschafft sind, erscheint «Ticket holen». Dauert gut eine Minute, am Handy und am Computer.
 
 ## Lokal starten
 
@@ -24,9 +24,15 @@ Danach im Browser <http://localhost:5173> öffnen. Zum Testen am Handy im gleich
 
 Ohne `party.mp3` spielt der mitgelieferte House-Track `assets/audio/house-track.mp3`. Er ist komplett selbst erzeugt, ohne Samples und ohne fremden Song. Wer daran schrauben will: [`tools/track.mjs`](tools/track.mjs) ändern und `node tools/track.mjs` starten (braucht ffmpeg). Wie laut der Klang beim Erledigen einer Aufgabe ist, steht in `src/config.js` bei `erfolg`.
 
+Auf dem iPhone spielt der Ton auch, wenn der Stummschalter eingeschaltet ist (`medien()` in `src/systems/audio.js`). Laut und leise geht wie immer über die Lautstärketasten, ganz aus über den Lautsprecherknopf im Spiel.
+
 ## Ticket-Link und Texte ändern
 
 Alles steht in [`src/config.js`](src/config.js): `TICKET_URL`, `WEBSITE_URL`, alle Texte, die Missionen mit ihren Punkten (zusammen 100), das Lauftempo, die Dauer der Liftfahrt und die Anzahl Gäste. Seitentitel und Beschreibung für Google und WhatsApp stehen in [`index.html`](index.html).
+
+## Tageszeit
+
+Das Spiel zeigt die Zeit kurz vor Sonnenuntergang. Sonnenstand, Licht, Himmel und Schneefarben stehen zusammen in [`src/world/farben.js`](src/world/farben.js) unter «Licht im Spiel».
 
 ## Schrift und Logo
 
@@ -53,6 +59,7 @@ Soll das Spiel an eine andere Adresse, muss sie in [`vite.config.js`](vite.confi
 | `?szene=wahl`, `tal`, `lift`, `berg`, `party` | direkt in eine Szene springen |
 | `?figur=w`, `?figur=m` | dabei mit dieser Figur spielen, zum Beispiel `?szene=party&figur=w` |
 | `?debug` | Bildrate, Zeichenaufrufe, Dreiecke und Laufgrenzen anzeigen |
+| `?schatten=hand` | Ersatzweg für Geräte, die Schattenkarten nicht direkt vergleichen können (wird sonst automatisch erkannt) |
 | `?ohnewebgl` | Ersatzseite für Geräte ohne 3D |
 
 ```bash

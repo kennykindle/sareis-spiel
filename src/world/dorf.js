@@ -2,14 +2,14 @@
 import { Geo, ART, vari } from './geo.js';
 import { C } from './palette.js';
 import { ziel } from './farben.js';
-import { satteldach, schneeKante, wand, tuer } from './buildings.js';
+import { satteldach, schneeKante, wand, tuer, warm } from './buildings.js';
 import { rng } from './util.js';
 
 const HOLZ = ART.HOLZ;
 /** Sprossenfenster mit Läden, sparsamer als am Restaurant */
 function fensterE(g, x, y, w, h, r, { laden = C.laden, rahmen = C.putz, kreuz = true } = {}) {
-  g.push(Geo.T(x, y, 0.03)); const R = 0.08, o = { f: rahmen, art: HOLZ, ohne: 'h' };
-  g.quad([-w / 2, -h / 2, 0], [w / 2, -h / 2, 0], [w / 2, h / 2, 0], [-w / 2, h / 2, 0], { f: C.glas, art: ART.GLAS });
+  g.push(Geo.T(x, y, 0.03)); const R = 0.08, ort = g.m[12] + g.m[13] * 3 + g.m[14] * 7, o = { f: rahmen, art: HOLZ, ohne: 'h' };
+  g.quad([-w / 2, -h / 2, 0], [w / 2, -h / 2, 0], [w / 2, h / 2, 0], [-w / 2, h / 2, 0], { f: C.glas, art: ART.GLAS, z: warm(ort) > 0.935 ? warm(ort + 1) : 0.5 }); // in den meisten Stuben brennt Licht
   g.box(0, h / 2 + R / 2, 0.03, w + 2 * R, R, 0.12, o); g.box(0, -h / 2 - R / 2, 0.06, w + 2 * R + 0.1, R, 0.2, o); for (const s of [-1, 1]) g.box(s * (w / 2 + R / 2), 0, 0.03, R, h, 0.12, { ...o, ohne: 'huo' });
   if (kreuz) { g.box(0, 0, 0.02, 0.05, h, 0.03, { ...o, ohne: 'huo' }); g.box(0, h * 0.12, 0.02, w, 0.045, 0.03, { ...o, ohne: 'hlr' }); }
   if (laden) for (const s of [-1, 1]) g.box(s * (w / 2 + R + w * 0.27), 0, 0.04, w * 0.5, h + 2 * R, 0.06, { f: vari(laden, r, 0.14), art: HOLZ, ohne: 'h' });

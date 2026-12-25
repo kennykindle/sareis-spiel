@@ -1,10 +1,10 @@
 // Einstieg: Renderer, Ladevorgang, Spielschleife
-import { WebGLRenderer, ACESFilmicToneMapping, SRGBColorSpace, PCFShadowMap, Mesh, Vector3 } from 'three';
+import { WebGLRenderer, ACESFilmicToneMapping, SRGBColorSpace, PCFShadowMap, BasicShadowMap, Mesh, Vector3 } from 'three';
 import { CONFIG } from './config.js';
 import { baueUI, laden, ladenFertig, ersatzseite } from './ui/ui.js';
 import { ladeWelt, alsGeometrie } from './world/lader.js';
 import { Welt } from './world/welt.js';
-import { welt, weltMaterial, ZEIT_U, DUNST_U } from './world/materials.js';
+import { welt, weltMaterial, ZEIT_U, DUNST_U, TIEFENVERGLEICH } from './world/materials.js';
 import { TAL_Y } from './world/terrain.js';
 import { BewegteSchatten } from './systems/schatten.js';
 import { Eingabe } from './systems/input.js';
@@ -38,7 +38,7 @@ if (!renderer) ersatzseite(); else spiele().catch((f) => { console.error(f); ers
 
 async function spiele() {
   renderer.toneMapping = ACESFilmicToneMapping; renderer.toneMappingExposure = 0.6; renderer.outputColorSpace = SRGBColorSpace; // Belichtung: siehe world/farben.js
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.info.autoReset = false;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = TIEFENVERGLEICH ? PCFShadowMap : BasicShadowMap; renderer.info.autoReset = false;
   laden(0.03); const daten = await ladeWelt((p) => laden(0.03 + p * 0.67)); laden(0.72); await warte(20);
 
   const S = { t: 0, ruhig: matchMedia('(prefers-reduced-motion: reduce)').matches, partyK: 0, markenAn: -99, bereichJetzt: '' };
@@ -89,7 +89,7 @@ async function spiele() {
     nochmals() { ui.blende(true); setTimeout(() => { S.markenAn = -99; S.partyK = 0; zeichen.spuren.length = 0; Z.wechsle('WAHL', true); ui.blende(false); }, 320); },
   });
   eingabe.beiEnter = (e) => ui.enter(e);
-  addEventListener('pointerdown', () => { if (Z.name && Z.name !== 'START') ton.entsperre(); }, { capture: true }); addEventListener('keydown', () => { if (Z.name && Z.name !== 'START') ton.entsperre(); }, { capture: true });
+  for (const n of ['pointerdown', 'pointerup', 'keydown']) addEventListener(n, () => { if (Z.name && Z.name !== 'START') ton.entsperre(); }, { capture: true }); // iOS lässt Ton erst beim Loslassen des Fingers zu
   const P0 = { x: 0, y: 0, z: 0 }, V = new Vector3();
   for (const f of Object.values(S.figuren)) f.beiSchritt = (seite) => { const s = f, holz = s.x > -2.7 && s.y > -1, c = Math.cos(s.dreh), n = Math.sin(s.dreh); ton.schritt(holz); if (holz) return; const x = s.x + c * 0.1 * seite, z = s.z - n * 0.1 * seite; zeichen.spur(x, s.y + 0.045, z, s.dreh, S.t); if (qual.werte.schnee) funken.schnee(x - n * 0.1, s.y, z - c * 0.1, 3, 0.55); };
 
@@ -111,7 +111,9 @@ async function spiele() {
     let vz = 0; const w = s.welt; if (Z.name !== 'WAHL') { V.set(w.x, w.y, w.z).project(kamera.k); const fx = V.x * 0.5 + 0.5, fy = 0.5 - V.y * 0.5 + (kamera.versatz || 0); for (const [l, o, re] of ui.unten) if (fx > l - 0.05 && fx < re + 0.05) vz = Math.max(vz, clamp(fy - o + 0.05, 0, 0.5)); }
     kamera.versatzZiel = vz; kamera.drehpunkt = w; kamera.update(dt); verteile(); const oben = Z.name === 'BERG' || Z.name === 'PARTY'; for (const k of ['m', 'w']) for (const m of umriss[k]) m.visible = oben && S.figuren[k] === s;
     // Blaue Spitze über dem Ziel der Mission und klein über der eigenen Figur in der Menge
-    const zp = { TAL: [ENDE_TAL[0] + 1.6, TAL_Y + 3.0, ENDE_TAL[1] - 1.2], BERG: [-1.6, 3.0, 1.6], PARTY: S.missionen.dran === 'bar' && !Z.jetzt.holt ? [24.25, 4.75, -3.6] : null }[Z.name], hopp = S.ruhig ? 0 : 0.16 * Math.abs(Math.sin(S.t * 3.1)); ziel.visible = !!zp; if (zp) { ziel.position.set(zp[0], zp[1] + hopp, zp[2]); ziel.rotation.y = S.t * 0.9; }
+    const zp = { TAL: [ENDE_TAL[0] + 1.6, TAL_Y + 3.0, ENDE_TAL[1] - 1.2], BERG: [-1.6, 3.0, 1.6], PARTY: S.missionen.dran === 'bar' && !Z.jetzt.holt ? [24.25, 4.75, -3.6] : null }[Z.name], hopp = S.ruhig ? 0 : 0.16 * Math.abs(Math.sin(S.t * 3.1)); ziel.visible = !!zp; if (zp) { ziel.position.set(zp[0], zp[1] + hopp, zp[2]); ziel.rotation.y = S.t * 0.9;
+      // verdeckt die Anzeige oben links die Spitze oder läge sie über dem Bildrand, rückt sie darunter und scheint durchs Dach
+      V.set(zp[0], zp[1] + 1.15, zp[2]).project(kamera.k); const [ol, ou, or] = ui.oben, px = V.x * 0.5 + 0.5, tiefer = (px > ol - 0.03 && px < or + 0.03 ? ou : 0) + 0.012 - (0.5 - V.y * 0.5); ziel.material.depthTest = tiefer <= 0; if (tiefer > 0) ziel.position.y -= (tiefer * 2 * kamera.k.position.distanceTo(ziel.position)) / kamera.k.projectionMatrix.elements[5]; }
     ich.visible = Z.name === 'PARTY'; if (ich.visible) { ich.position.set(w.x, 2.08 + hopp * 0.35, w.z); ich.rotation.y = S.t * 0.9; ich.material.uniforms.uF.value = s === S.figuren.w ? [0.88, 0.20, 0.50] : [0.300, 0.405, 0.880]; ich.material.uniforms.uA.value = smooth(-3, 4, w.x); }
     // Bass der Boxen, Atem, Bodenzeichen
     const f = ((takt % 1) + 1) % 1; bass.value = Math.exp(-f * 7) * (1 - Math.exp(-f * 60)) * 1.2;

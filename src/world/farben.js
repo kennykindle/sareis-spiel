@@ -41,43 +41,48 @@ export function aces(rgb) {
 }
 
 // --- Licht -----------------------------------------------------------------
-// Sonne tief, warm, von links vorne (Richtung zur Sonne)
-export const SONNE = (() => { const v = [-0.72, 0.42, 0.56], l = Math.hypot(...v); return v.map((x) => x / l); })();
+const einheit = (v) => { const l = Math.hypot(...v); return v.map((x) => x / l); };
+// Tageslicht: Dafür sind alle Materialfarben bestimmt (Ergebnis von tools/licht-fit.mjs). Es legt nur fest, welche Farbe Holz, Putz oder Fels haben
+export const TAG = { sonne: einheit([-0.72, 0.42, 0.56]), licht: [2.45, 1.78, 0.90], himmel: [0.93, 0.936, 1.203], boden: [0.80, 0.66, 0.55], warm: [0.90, 0.78, 0.72], kalt: [0.29, 0.42, 0.82] };
 
-// Ergebnis von tools/licht-fit.mjs: trifft alle Zielfarben in Licht und Schatten gemeinsam
-export const SONNENLICHT = [2.45, 1.78, 0.90];
-export const HIMMEL = [0.93, 0.936, 1.203];
-export const BODENLICHT = [0.80, 0.66, 0.55];
+// Licht im Spiel: kurz vor Sonnenuntergang. Hier lässt sich die Tageszeit ändern, ohne dass sich Materialfarben verschieben
+/** Richtung zur Sonne: gut 9 Grad über dem Horizont, von der Talseite */
+export const SONNE = einheit([-0.40, 0.165, 0.90]);
+export const SONNENLICHT = [2.75, 1.16, 0.34], HIMMEL = [0.86, 0.70, 0.94], BODENLICHT = [0.80, 0.52, 0.42];
 /** Seitliches Umgebungslicht: zur Sonne hin warm (Schnee strahlt zurück), abgewandt kühl */
-export const SEITE_WARM = [0.90, 0.78, 0.72];
-export const SEITE_KALT = [0.29, 0.42, 0.82];
+export const SEITE_WARM = [0.92, 0.58, 0.42], SEITE_KALT = [0.40, 0.40, 0.76];
+/** Himmel und Dunst, als Farben im fertigen Bild */
+export const LUFT = { zenit: '#5f83c6', mitte: '#f2b592', horizont: '#ffb668', dunst: '#eeb08a' };
+/** Ebener Schnee in der Sonne und im Schatten, als Farben im fertigen Bild */
+const SCHNEE = { hell: '#f8c184', dunkel: '#7d87c2' };
 
-/** Umgebungslicht für eine Normale; gleiche Formel wie im Shader (materials.js) */
+/** Umgebungslicht am Tag für eine Normale; gleiche Formel wie im Shader (materials.js) */
 export const umgebung = (n) => {
-  const l = Math.hypot(SONNE[0], SONNE[2]), w = 0.5 + 0.5 * ((n[0] * SONNE[0] + n[2] * SONNE[2]) / l), o = Math.max(0, n[1]), u = Math.max(0, -n[1]);
-  return HIMMEL.map((h, i) => (SEITE_KALT[i] + (SEITE_WARM[i] - SEITE_KALT[i]) * w) * (1 - o * o - u * u) + h * o * o + BODENLICHT[i] * u * u);
+  const S = TAG.sonne, l = Math.hypot(S[0], S[2]), w = 0.5 + 0.5 * ((n[0] * S[0] + n[2] * S[2]) / l), o = Math.max(0, n[1]), u = Math.max(0, -n[1]);
+  return TAG.himmel.map((h, i) => (TAG.kalt[i] + (TAG.warm[i] - TAG.kalt[i]) * w) * (1 - o * o - u * u) + h * o * o + TAG.boden[i] * u * u);
 };
 
 /**
- * Materialfarbe, damit die Fläche im besonnten Zustand die Zielfarbe zeigt.
+ * Materialfarbe, damit die Fläche bei Tageslicht in der Sonne die Zielfarbe zeigt.
  * lage: 'boden' (waagrecht), 'front' (Talseite), 'west' (linke Seite)
  */
 export function ziel(hex, lage = 'front') {
   const n = { boden: [0, 1, 0], front: [0, 0, 1], west: [-1, 0, 0] }[lage];
-  const nl = Math.max(0, n[0] * SONNE[0] + n[1] * SONNE[1] + n[2] * SONNE[2]);
+  const nl = Math.max(0, n[0] * TAG.sonne[0] + n[1] * TAG.sonne[1] + n[2] * TAG.sonne[2]);
   const a = umgebung(n), t = invAces(hex);
-  const f = t.map((v, i) => v / (a[i] + SONNENLICHT[i] * nl)), m = Math.max(...f);
+  const f = t.map((v, i) => v / (a[i] + TAG.licht[i] * nl)), m = Math.max(...f);
   if (m <= 0.95) return f;
   // Ziel heller als möglich: die Materialfarbe suchen, die dem Farbton im fertigen Bild am nächsten kommt
-  const soll = hexToSrgb(hex), fehler = (x) => hexToSrgb(aces(x.map((v, i) => v * (a[i] + SONNENLICHT[i] * nl)))).reduce((s, v, i) => s + (v - soll[i]) ** 2, 0) + 1.6 * farbstich(x);
-  const farbstich = (x) => { const y = hexToSrgb(aces(x.map((v, i) => v * (a[i] + SONNENLICHT[i] * nl)))); return ((y[0] - y[1]) - (soll[0] - soll[1])) ** 2 + ((y[1] - y[2]) - (soll[1] - soll[2])) ** 2; };
+  const soll = hexToSrgb(hex), fehler = (x) => hexToSrgb(aces(x.map((v, i) => v * (a[i] + TAG.licht[i] * nl)))).reduce((s, v, i) => s + (v - soll[i]) ** 2, 0) + 1.6 * farbstich(x);
+  const farbstich = (x) => { const y = hexToSrgb(aces(x.map((v, i) => v * (a[i] + TAG.licht[i] * nl)))); return ((y[0] - y[1]) - (soll[0] - soll[1])) ** 2 + ((y[1] - y[2]) - (soll[1] - soll[2])) ** 2; };
   let x = f.map((v) => Math.min(0.97, v)), e = fehler(x);
   for (let s = 0.16; s > 0.004; s /= 2) for (let k = 0; k < 12; k++) for (let i = 0; i < 3; i++) for (const d of [-s, s]) { const y = [...x]; y[i] = Math.min(0.97, Math.max(0.02, y[i] + d)); const q = fehler(y); if (q < e) { e = q; x = y; } }
   return x;
 }
 
 export const ALBEDO_SCHNEE = [0.90, 0.905, 0.92];
-const hell = invAces('#f4ede5'), dunkel = invAces('#a5b0d8');
-/** Schnee streut Licht im Inneren: eigene Faktoren für Sonne und Himmel */
-export const SCHNEE_SONNE = hell.map((v, i) => Math.min(1.95, (v - dunkel[i]) / (ALBEDO_SCHNEE[i] * SONNENLICHT[i] * SONNE[1])));
+const hell = invAces(SCHNEE.hell), dunkel = invAces(SCHNEE.dunkel);
+/** Schnee streut Licht im Inneren: eigene Faktoren für Sonne und Himmel. streu: wie viel Licht auch bei flachem Einfall ankommt */
+export const SCHNEE_STREU = 5, streu = (nl) => 0.5 * (1 - Math.exp(-nl * SCHNEE_STREU));
+export const SCHNEE_SONNE = hell.map((v, i) => Math.max(0, (v - dunkel[i]) / (ALBEDO_SCHNEE[i] * SONNENLICHT[i] * streu(SONNE[1]))));
 export const SCHNEE_HIMMEL = dunkel.map((v, i) => v / (ALBEDO_SCHNEE[i] * HIMMEL[i]));

@@ -46,16 +46,15 @@ export const berg = (S) => ({
 export const party = (S) => ({
   beginn(sofort) {
     S.missionen.sei(T.ortParty); if (sofort) S.missionen.setze(2); else S.missionen.geschafft('party');
-    S.korridor = korridorBerg; if (sofort) { S.zeigeFiguren(true, false); S.spieler.setze(-1.2, 0.02, 1.6, Math.PI / 2); S.kameraBerg(0); S.partyK = 1; } S.bereich('p'); S.eingabe.schalte(true); this.t = 0; this.karte = false; this.konfetti = false; this.holt = 0; this.knopf = ''; this.tanzZeit = 0; this.schluss = 0;
+    S.korridor = korridorBerg; if (sofort) { S.zeigeFiguren(true, false); S.spieler.setze(-1.2, 0.02, 1.6, Math.PI / 2); S.kameraBerg(0); S.partyK = 1; } S.bereich('p'); S.eingabe.schalte(true); this.t = 0; this.konfetti = false; this.holt = 0; this.knopf = this.tafel = ''; this.tanzZeit = 0; this.schluss = 0;
   },
   update(dt) {
-    const s = S.spieler, M = S.missionen, [wx, wz] = this.holt ? [0, 0] : S.wunsch(); this.t += dt;
+    const s = S.spieler, [wx, wz] = this.holt ? [0, 0] : S.wunsch(); this.t += dt;
     if (this.holt) this.hole(dt); else s.laufe(dt, wx, wz, CONFIG.tempo.laufenBerg, korridorBerg); s.y = 0.02;
-    this.tanze(dt, Math.hypot(wx, wz) > 0.05); this.zeigeKnopf();
+    this.tanze(dt, Math.hypot(wx, wz) > 0.05); this.zeigeKnopf(); this.zeigeAufgabe();
     const ziel = smooth(-9, -3, s.x); S.partyK += clamp(ziel - S.partyK, -dt / 1.6, dt / (S.ruhig ? 1.2 : 2.6));
     if (!this.konfetti && this.t > 0.7) { this.konfetti = true; S.funken.konfetti(S.ruhig ? 30 : 110); }
-    if (!this.karte && this.t > CONFIG.tempo.karteNach) { this.karte = true; if (!M.fertig) S.ui.karte(true, true); }
-    if (this.schluss > 0 && (this.schluss -= dt) <= 0) S.ui.karte(true, false, T.karteTitelFertig);
+    if (this.schluss > 0 && (this.schluss -= dt) <= 0) S.ui.karte(true); // das Ticket gibt es erst, wenn alle Aufgaben geschafft sind
     // läuft jemand zurück zum Weg, ist die Bergstation wieder da
     if (S.bereichJetzt === 'p' && s.x < -7) S.bereich('b'); else if (S.bereichJetzt === 'b' && s.x > -5) S.bereich('p');
   },
@@ -69,14 +68,18 @@ export const party = (S) => ({
   tanze(dt, laeuft) {
     const s = S.spieler; if (!s.tanzt) return; if (laeuft || this.holt) { s.tanzt = false; return; }
     const [vx, vz] = S.kamera.vor; s.dreheZu(Math.atan2(-vx, -vz), dt, 4); s.still = 0; this.tanzZeit += dt;
-    if (this.tanzZeit > 2.2 && S.missionen.geschafft('tanz')) { S.gaeste.jubel = S.t; S.funken.konfetti(S.ruhig ? 40 : 150); this.schluss = 2.4; }
+    if (this.tanzZeit > 2.2 && S.missionen.geschafft('tanz')) { S.gaeste.jubel = S.t; S.funken.konfetti(S.ruhig ? 40 : 150); this.schluss = CONFIG.tempo.karteNach; }
   },
   zeigeKnopf() {
     const s = S.spieler, M = S.missionen, k = this.holt ? '' : M.dran === 'bar' ? (Math.hypot(s.x - BAR.x, s.z - BAR.z) < 3.1 ? 'bar' : '') : M.nr >= 3 && s.x > -1.5 ? (s.tanzt ? 'move' : 'tanz') : ''; if (k === this.knopf) return; this.knopf = k;
     if (!k) S.ui.aktion(null); else if (k === 'bar') S.ui.aktion(T.getraenk, () => { if (this.holt) return; this.holt = 0.001; this.da = false; s.weg = [...(s.x < 25.5 && s.z < -1.4 ? [[25.95, -1.75]] : []), [BAR.x, BAR.z]]; s.vF = 1; s.tanzt = false; }); else S.ui.aktion(k === 'move' ? T.naechsterMove : T.tanzen, () => s.tanze());
   },
+  /** Die nächste Aufgabe gross unten im Bild: bis man an der Bar steht, danach bis man tanzt */
+  zeigeAufgabe() {
+    const d = S.missionen.dran, a = this.t < 0.8 || this.holt ? '' : d === 'bar' && !this.knopf ? 'bar' : d === 'tanz' && this.knopf === 'tanz' ? 'tanz' : ''; if (a !== this.tafel) S.ui.hinweis(this.tafel = a);
+  },
   zeigePfeil: true, beimDJ: () => Math.hypot(S.spieler.x - DJ.x, S.spieler.z - DJ.z) < 4,
-  ende() { S.ui.karte(false); S.ui.aktion(null); S.spieler.tanzt = S.spieler.greift = false; },
+  ende() { S.ui.karte(false); S.ui.hinweis(''); S.ui.aktion(null); S.spieler.tanzt = S.spieler.greift = false; },
 });
 /** Leuchtende Wegmarkierungen: Punkte entlang des Wegs */
 export const MARKEN = (() => { const p = []; for (let x = -28.3; x < -2; x += 3.05) { const i = WEG.findIndex((w) => w[0] > x), a = WEG[Math.max(0, i - 1)], b = WEG[i < 0 ? WEG.length - 1 : i], t = (x - a[0]) / (b[0] - a[0] || 1), z = a[1] + (b[1] - a[1]) * t; p.push([x, z, Math.atan2(b[0] - a[0], b[1] - a[1])]); } return p; })();

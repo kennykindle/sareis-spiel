@@ -1,7 +1,7 @@
 // Schatten der bewegten Dinge (Figuren, Sessel). Die grosse Schattenkarte der Landschaft wird nur beim
 // Wechsel des Bereichs neu gezeichnet, diese kleine hier in jedem Bild.
-import { WebGLRenderTarget, DepthTexture, UnsignedIntType, OrthographicCamera, Scene, LessEqualCompare, LinearFilter, ShaderMaterial, InstancedMesh, Vector3 } from 'three';
-import { DYN_U } from '../world/materials.js';
+import { WebGLRenderTarget, DepthTexture, UnsignedIntType, OrthographicCamera, Scene, LessEqualCompare, LinearFilter, NearestFilter, ShaderMaterial, InstancedMesh, Vector3 } from 'three';
+import { DYN_U, TIEFENVERGLEICH } from '../world/materials.js';
 import { SONNE } from '../world/farben.js';
 
 export class BewegteSchatten {
@@ -16,7 +16,7 @@ export class BewegteSchatten {
   }
   baue(n) {
     this.ziel?.depthTexture.dispose(); this.ziel?.dispose(); this.ziel = new WebGLRenderTarget(n, n, { depthBuffer: true });
-    const t = this.ziel.depthTexture = new DepthTexture(n, n, UnsignedIntType); t.compareFunction = LessEqualCompare; t.minFilter = t.magFilter = LinearFilter;
+    const t = this.ziel.depthTexture = new DepthTexture(n, n, UnsignedIntType); t.compareFunction = TIEFENVERGLEICH ? LessEqualCompare : null; t.minFilter = t.magFilter = TIEFENVERGLEICH ? LinearFilter : NearestFilter;
     DYN_U.tDyn.value = t; DYN_U.uDynT.value = 1 / n;
   }
   /** Zwilling eines InstancedMesh, teilt Geometrie und Plätze */

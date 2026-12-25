@@ -25,10 +25,12 @@ export function blockwand(g, a, b, { y0 = 0, hoehe, giebel, r, enden = 0, farbe 
 }
 
 // --- Fenster / Tür (im Wandsystem) ----------------------------------------
+/** Wie hell ein Fenster leuchtet: 0.7 dunkel bis 1 hell, je nach Lage anders */
+export const warm = (x) => 0.90 + 0.10 * (Math.abs(Math.sin(x * 12.9898) * 43758.5453) % 1);
 export function fenster(g, x, y, w, h, { r, laden = true, sx = 2, sy = 3, rahmen = C.rahmen, glas = C.glas } = {}) {
   const z = 0.06, R = 0.09;
   g.push(Geo.T(x, y, z));
-  g.quad([-w / 2, -h / 2, 0.02], [w / 2, -h / 2, 0.02], [w / 2, h / 2, 0.02], [-w / 2, h / 2, 0.02], { f: glas, art: ART.GLAS });
+  g.quad([-w / 2, -h / 2, 0.02], [w / 2, -h / 2, 0.02], [w / 2, h / 2, 0.02], [-w / 2, h / 2, 0.02], { f: glas, art: ART.GLAS, z: warm(x + y) });
   const o = { f: vari(rahmen, r, 0.08), art: HOLZ };
   g.box(0, h / 2 + R / 2, 0.05, w + 2 * R, R, 0.14, o); g.box(0, -h / 2 - R / 2, 0.07, w + 2 * R + 0.1, R, 0.2, o);
   g.box(-w / 2 - R / 2, 0, 0.05, R, h, 0.14, o); g.box(w / 2 + R / 2, 0, 0.05, R, h, 0.14, o);
@@ -46,7 +48,7 @@ export function tuer(g, x, w, h, { r, fenster: f = true, farbe = C.holzDunkel })
   for (let i = 0; i < n; i++) g.box(-w / 2 + (w * (i + 0.5)) / n, h / 2, 0.03, w / n - 0.012, h, 0.06, { f: vari(farbe, r, 0.14), art: HOLZ, ohne: 'hu' });
   const o = { f: C.rahmen, art: HOLZ };
   g.box(0, h + 0.06, 0.05, w + 0.26, 0.13, 0.16, o); for (const s of [-1, 1]) g.box(s * (w / 2 + 0.065), h / 2, 0.05, 0.13, h, 0.16, o);
-  if (f) { g.quad([-w * 0.28, h * 0.6, 0.07], [w * 0.28, h * 0.6, 0.07], [w * 0.28, h * 0.85, 0.07], [-w * 0.28, h * 0.85, 0.07], { f: C.glas, art: ART.GLAS }); g.box(0, h * 0.725, 0.08, 0.04, h * 0.25, 0.03, o); g.box(0, h * 0.725, 0.08, w * 0.56, 0.04, 0.03, o); }
+  if (f) { g.quad([-w * 0.28, h * 0.6, 0.07], [w * 0.28, h * 0.6, 0.07], [w * 0.28, h * 0.85, 0.07], [-w * 0.28, h * 0.85, 0.07], { f: C.glas, art: ART.GLAS, z: warm(x) }); g.box(0, h * 0.725, 0.08, 0.04, h * 0.25, 0.03, o); g.box(0, h * 0.725, 0.08, w * 0.56, 0.04, 0.03, o); }
   g.box(w * 0.38, h * 0.47, 0.1, 0.05, 0.16, 0.08, { f: C.metallDunkel, art: ART.METALL });
   g.pop();
 }

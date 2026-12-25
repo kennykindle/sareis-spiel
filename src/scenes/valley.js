@@ -33,7 +33,7 @@ export const wahl = (S) => ({
   ende() { S.ui.wahl(false); },
 });
 export const tal = (S) => ({
-  beginn(sofort) { S.bereich('t'); if (sofort) { S.spieler.setze(START_TAL[0], TAL_Y, START_TAL[1], ZUM_LIFT); S.zeigeFiguren(true, false); S.lift.besetze(); } else { S.spieler.tanzt = false; S.partner.winkt = true; } this.x0 = S.spieler.x; this.z0 = S.spieler.z; S.missionen.sei(T.ortTal); S.kamera.wechsle(kameraTal(S), sofort ? 0 : S.ruhig ? 0.9 : 2.4); S.eingabe.schalte(true); S.korridor = korridorTal; S.ui.hinweis(true); this.knopf = false; this.bewegt = false; },
+  beginn(sofort) { S.bereich('t'); if (sofort) { S.spieler.setze(START_TAL[0], TAL_Y, START_TAL[1], ZUM_LIFT); S.zeigeFiguren(true, false); S.lift.besetze(); } else { S.spieler.tanzt = false; S.partner.winkt = true; } this.x0 = S.spieler.x; this.z0 = S.spieler.z; S.missionen.sei(T.ortTal); S.kamera.wechsle(kameraTal(S), sofort ? 0 : S.ruhig ? 0.9 : 2.4); S.eingabe.schalte(true); S.korridor = korridorTal; S.ui.hinweis('lift'); this.knopf = false; this.bewegt = false; },
   update(dt) {
     const s = S.spieler, [wx, wz] = S.wunsch(); s.laufe(dt, wx, wz, CONFIG.tempo.laufenTal, korridorTal); s.y = TAL_Y + 0.02; S.partner.laufe(dt, 0, 0, 1);
     if (!this.bewegt && s.tempo < 0.1) s.dreheZu(ZUM_LIFT, dt, 5);

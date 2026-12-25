@@ -24,7 +24,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 #ton svg{width:24px;height:24px;display:block}#ton .aus{display:none}#ton[aria-pressed=false] .aus{display:inline}#ton[aria-pressed=false] .wellen{display:none}
 /* Startbild */
 #start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:calc(20px + var(--so)) calc(22px + var(--sr)) calc(20px + var(--su)) calc(22px + var(--sl));transition:opacity .5s,visibility .5s}
-#start::before{content:'';position:absolute;inset:0 0 38%;z-index:-1;background:linear-gradient(rgba(226,235,247,.94),rgba(226,235,247,.80) 46%,rgba(226,235,247,0))}
+#start::before{content:'';position:absolute;inset:0 0 38%;z-index:-1;background:linear-gradient(rgba(255,233,214,.92),rgba(255,230,208,.76) 46%,rgba(255,230,208,0))}
 #start.zu,.zu{opacity:0;visibility:hidden}
 #start h1{margin:52px 0 0;font-weight:700;font-size:clamp(38px,12.4vw,60px);line-height:.88;letter-spacing:-.065em;text-transform:uppercase;font-feature-settings:'case','kern';color:var(--anthrazit);text-wrap:balance}
 #start h1 span{display:block}#start h1 span:first-child{white-space:nowrap}
@@ -34,7 +34,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 #start img.logo{max-width:min(70vw,420px);max-height:22vh;display:block;margin-top:44px}
 /* Figurenwahl */
 #wahl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(20px + var(--so)) calc(16px + var(--sr)) calc(4.5vh + var(--su)) calc(16px + var(--sl));transition:opacity .4s,visibility .4s}
-#wahl::before{content:'';position:absolute;inset:0 0 auto;height:34%;background:linear-gradient(rgba(232,239,250,.96) 38%,rgba(232,239,250,0));pointer-events:none}#wahl h2{position:relative;margin:56px 0 0;font-weight:700;font-size:clamp(30px,9vw,44px);line-height:.9;letter-spacing:-.06em;text-transform:uppercase;font-feature-settings:'case','kern';text-align:center}
+#wahl::before{content:'';position:absolute;inset:0 0 auto;height:34%;background:linear-gradient(rgba(255,236,219,.95) 38%,rgba(255,236,219,0));pointer-events:none}#wahl h2{position:relative;margin:56px 0 0;font-weight:700;font-size:clamp(30px,9vw,44px);line-height:.9;letter-spacing:-.06em;text-transform:uppercase;font-feature-settings:'case','kern';text-align:center}
 #wahl .paar{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(420px,100%)}#wahl .paar .knopf{padding:12px 10px}
 /* Ort, Aufgabe und Punkte */
 #stand{position:absolute;top:calc(12px + var(--so));left:calc(12px + var(--sl));width:var(--hud);background:rgba(255,255,255,.95);border-radius:16px;padding:10px 14px 12px;box-shadow:0 4px 18px rgba(30,40,80,.18);transition:opacity .4s,visibility .4s}
@@ -52,8 +52,11 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 /* niedriges Querformat: Meldung rechts neben der Anzeige */
 @media (min-aspect-ratio:1/1) and (max-width:1100px){#lob{left:calc(max(14px,1.4vw) + var(--sl) + var(--hud) + 10px);max-width:calc(100% - var(--hud) - 110px - var(--sl) - var(--sr));transform:none;padding:9px 14px}#lob.zu{transform:translate(0,-16px)}}
 /* Hinweis */
-.hinweis{position:absolute;left:50%;bottom:calc(4.5vh + var(--su));transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:12px 20px 12px 14px;border-radius:16px;background:rgba(255,255,255,.94);box-shadow:0 6px 22px rgba(30,40,80,.2);white-space:nowrap;transition:opacity .35s,visibility .35s}
-.hinweis b{display:block;font-weight:700;font-size:18px;line-height:1.2;letter-spacing:-.03em}.hinweis span{font-size:14px}
+.hinweis{position:absolute;left:50%;bottom:calc(4.5vh + var(--su));transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:12px 20px 12px 14px;border-radius:16px;background:rgba(255,255,255,.94);box-shadow:0 6px 22px rgba(30,40,80,.2);width:max-content;max-width:calc(100% - 24px);transition:opacity .35s,visibility .35s}
+.hinweis b{display:block;font-weight:700;font-size:18px;line-height:1.2;letter-spacing:-.03em;text-wrap:balance}.hinweis span{display:block;font-size:14px;line-height:1.35}
+.zeichen{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--blau);color:#fff}.zeichen svg{width:28px;height:28px;display:block}
+/* steht darunter der Tanzknopf, rückt der Hinweis darüber */
+.hinweis.hoch{bottom:calc(5.5vh + var(--su) + 66px)}
 .geste{position:relative;width:46px;height:46px;border-radius:50%;border:2px solid rgba(41,41,41,.25);flex:none}.geste i{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;background:var(--blau);animation:geste 1.8s ease-in-out infinite}
 @keyframes geste{0%,18%{transform:none}55%,80%{transform:translateY(-15px)}100%{transform:none}}
 .tasten{display:grid;grid-template-columns:repeat(3,18px);gap:2px;flex:none}.tasten i{height:18px;border-radius:4px;background:var(--anthrazit);color:#fff;font:700 11px/18px var(--schrift);text-align:center}.tasten i:first-child{grid-column:2}.tasten i:nth-child(2){grid-column:1}
@@ -73,15 +76,20 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 @media (max-height:560px){#karte{padding:12px 16px;max-height:none;width:min(660px,calc(100% - 24px))}#karte p{margin-bottom:8px;font-size:13.5px}#karte h2{font-size:18px}#karte .knopf{min-height:48px;padding:8px 18px}}
 @media (max-width:374px){#karte h2{font-size:18px}#karte p{font-size:13.5px;margin-bottom:10px}#karte{padding:13px 14px 12px}#karte .knopf{font-size:16px!important;padding:10px 14px}#karte .klein{font-size:14px!important;padding:0 2px 0 8px}}
 /* Querformat und Computer */
-@media (min-aspect-ratio:1/1){#start h1 span{white-space:nowrap}#start h1{font-size:clamp(34px,6.6vw,100px);margin-top:max(1vh,8px)}#start p{font-size:clamp(15px,1.6vw,21px)}#start{padding-left:calc(max(26px,5vw) + var(--sl));padding-bottom:calc(max(18px,5vh) + var(--su));padding-top:calc(max(18px,6vh) + var(--so))}#start::before{inset:0;background:radial-gradient(66% 82% at 9% 12%,rgba(226,235,247,.95),rgba(226,235,247,.78) 45%,rgba(226,235,247,0))}#start .unten{align-self:flex-start;flex-direction:row;align-items:center;gap:14px}#start .unten .knopf{min-width:210px}#start .unten .klein{margin:0}.hinweis{bottom:calc(7vh + var(--su))}}
+@media (min-aspect-ratio:1/1){#start h1 span{white-space:nowrap}#start h1{font-size:clamp(34px,6.6vw,100px);margin-top:max(1vh,8px)}#start p{font-size:clamp(15px,1.6vw,21px)}#start{padding-left:calc(max(26px,5vw) + var(--sl));padding-bottom:calc(max(18px,5vh) + var(--su));padding-top:calc(max(18px,6vh) + var(--so))}#start::before{inset:0;background:radial-gradient(66% 82% at 9% 12%,rgba(255,233,214,.94),rgba(255,230,208,.74) 45%,rgba(255,230,208,0))}#start .unten{align-self:flex-start;flex-direction:row;align-items:center;gap:14px}#start .unten .knopf{min-width:210px}#start .unten .klein{margin:0}.hinweis{bottom:calc(7vh + var(--su))}.hinweis.hoch{bottom:calc(3vh + var(--su) + 66px)}}
 @media (min-width:900px) and (min-height:561px){#karte{padding:22px 26px 20px}#karte h2{font-size:27px}#karte p{font-size:16px}}
 @media (min-aspect-ratio:1/1){#karte{left:auto;right:calc(max(18px,2.2vw) + var(--sr));bottom:calc(max(14px,2.6vh) + var(--su));transform:none;width:min(470px,calc(100% - 36px))}#karte.zu{transform:translateY(118%)}#karte.klein-an{width:330px}#aktion{bottom:calc(3vh + var(--su))}#ui.mit-karte #aktion{left:calc((100% - min(490px,100%)) / 2)}#ui.mit-klein #aktion{left:min(50%,calc((100% - 350px) / 2))}}
 @media (min-aspect-ratio:1/1) and (min-width:1200px){#ui.mit-karte #aktion,#ui.mit-klein #aktion{left:50%}}
+/* niedriges Querformat: Tanz-Hinweis links neben dem Knopf statt darüber */
+@media (min-aspect-ratio:1/1) and (max-height:560px){.hinweis.hoch{--halb:77px;left:auto;right:calc(50% + var(--halb));bottom:calc(3vh + var(--su));transform:none;max-width:calc(50% - var(--halb) - 12px - var(--sl));padding:8px 16px 8px 10px;gap:10px}}
+@media (min-aspect-ratio:1/1) and (max-height:560px) and (hover:hover) and (pointer:fine){.hinweis.hoch{--halb:107px}}
+/* sehr schmale Handys: Ort und Punkte müssen nebeneinander passen */
+@media (max-width:374px){:root{--hud:calc(100vw - 78px)}#stand{padding-left:11px;padding-right:11px}#stand .oben{font-size:12px;gap:6px}#ort{gap:4px}}
 /* Blende, Meldung, Debug, Ersatzseite */
-#blende{position:absolute;inset:0;background:#dfe7f2;opacity:0;transition:opacity .28s}#blende.an{opacity:1}
+#blende{position:absolute;inset:0;background:#f7dcc6;opacity:0;transition:opacity .28s}#blende.an{opacity:1}
 #meldung{position:absolute;inset:auto 16px 40%;text-align:center;font-weight:700;transition:opacity .3s,visibility .3s}#meldung span{display:inline-block;background:#fff;padding:14px 20px;border-radius:14px}
 #debug{position:absolute;left:8px;top:calc(8px + var(--so));font:12px/1.45 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.72);color:#fff;padding:8px 10px;border-radius:8px;white-space:pre;z-index:9}#debug-karte{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.85);border-radius:8px}
-#ersatz{position:fixed;inset:0;z-index:40;background:#dfe7f2 center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + var(--su))}#ersatz div{background:#fff;border-radius:18px;padding:20px;max-width:560px;width:100%}#ersatz h1{margin:0 0 8px;font:700 30px/.92 var(--schrift);letter-spacing:-.06em;text-transform:uppercase}#ersatz p{margin:0 0 14px;line-height:1.4}
+#ersatz{position:fixed;inset:0;z-index:40;background:#f7dcc6 center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + var(--su))}#ersatz div{background:#fff;border-radius:18px;padding:20px;max-width:560px;width:100%}#ersatz h1{margin:0 0 8px;font:700 30px/.92 var(--schrift);letter-spacing:-.06em;text-transform:uppercase}#ersatz p{margin:0 0 14px;line-height:1.4}
 #laden{font-family:var(--schrift)!important}#laden #ladetext{font-weight:700;font-size:17px;letter-spacing:-.03em;margin:0 0 14px}#laden .balken{width:min(280px,70vw);height:8px;border-radius:4px;background:rgba(41,41,41,.14);overflow:hidden}#laden .balken i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:var(--blau);transition:transform .25s}
 .nur-hoeren{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
