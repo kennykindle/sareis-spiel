@@ -17,7 +17,8 @@ import { Spieler } from './characters/player.js';
 import { Gaeste } from './characters/crowd.js';
 import { zeichneDJ } from './characters/dj.js';
 import { KOEPFE } from './characters/figure.js';
-import { SPIELFIGUR, SPIELERIN, DJ_KLEID, gastKleid } from './characters/kleider.js';
+import { SPIELFIGUR, SPIELERIN, DJ_KLEID, YETI, gastKleid } from './characters/kleider.js';
+import { Yeti } from './characters/yeti.js';
 import { Lift, ABSTAND } from './scenes/lift-betrieb.js';
 import { Zustaende } from './state.js';
 import { Missionen } from './missionen.js';
@@ -51,18 +52,18 @@ async function spiele() {
   // Schranken schliessen hinter der Figur
   const schranken = [[-33.0, 1.02, -2.0, -Math.PI / 2], [-33.0, 1.02, 3.75, Math.PI / 2]].map(([x, y, z, r]) => { const m = new Mesh(alsGeometrie(daten.get('schranke').roh), welt()); m.position.set(x, y, z); m.rotation.order = 'YXZ'; m.rotation.y = r; m.receiveShadow = true; m.userData.sicht = 'lb'; W.wurzel.add(m); W.statisch.push(m); return m; });
 
-  // Figuren: Zeile 0 Spieler, 1 DJ, ab 2 Gäste (im Lift dieselben Zeilen für Mitfahrende), letzte Zeile Spielerin
-  const N = clamp(Math.round(CONFIG.gaeste), 10, 240), F = new Figuren(N + 3), roh = (n) => daten.get(n).roh;
-  F.farben(0, SPIELFIGUR); F.farben(1, DJ_KLEID); for (let z = 2; z < N + 2; z++) F.farben(z, gastKleid(z)); F.farben(N + 2, SPIELERIN);
-  const nFigur = { m: [F.netz(roh('koerper-spieler'), [0], 'spieler'), F.netz(roh('kopf-spieler'), [0], 'spieler-kopf')], w: [F.netz(roh('koerper-spielerin'), [N + 2], 'spielerin'), F.netz(roh('kopf-spielerin'), [N + 2], 'spielerin-kopf')] }, nDJ = [F.netz(roh('koerper-dj'), [1], 'dj'), F.netz(roh('kopf-dj'), [1], 'dj-kopf')];
+  // Figuren: Zeile 0 Spieler, 1 DJ, ab 2 Gäste (im Lift dieselben Zeilen für Mitfahrende), dann Spielerin, letzte Zeile Yeti
+  const N = clamp(Math.round(CONFIG.gaeste), 10, 240), F = new Figuren(N + 4), roh = (n) => daten.get(n).roh;
+  F.farben(0, SPIELFIGUR); F.farben(1, DJ_KLEID); for (let z = 2; z < N + 2; z++) F.farben(z, gastKleid(z)); F.farben(N + 2, SPIELERIN); F.farben(N + 3, YETI);
+  const nFigur = { m: [F.netz(roh('koerper-spieler'), [0], 'spieler'), F.netz(roh('kopf-spieler'), [0], 'spieler-kopf')], w: [F.netz(roh('koerper-spielerin'), [N + 2], 'spielerin'), F.netz(roh('kopf-spielerin'), [N + 2], 'spielerin-kopf')] }, nDJ = [F.netz(roh('koerper-dj'), [1], 'dj'), F.netz(roh('kopf-dj'), [1], 'dj-kopf')], nYeti = [F.netz(roh('koerper-yeti'), [N + 3], 'yeti'), F.netz(roh('kopf-yeti'), [N + 3], 'yeti-kopf'), F.netz(roh('kopf-yeti-party'), [N + 3], 'yeti-kopf-party')];
   // Gäste: die vordersten fein, der Rest grob. Wer in welcher Liste steht, entscheidet sich in jedem Bild neu
   const nah = { koerper: F.liste(roh('koerper-gast'), 'gaeste-nah'), kopf: KOEPFE.map((_, k) => F.liste(roh('kopf-' + k), 'gast-kopf-' + k)) }, fern = { koerper: F.liste(roh('koerper-fern'), 'gaeste-fern'), kopf: KOEPFE.map((_, k) => F.liste(roh('kopf-fern-' + k), 'gast-kopf-fern-' + k)) }, wurf = F.liste(roh('schattenkoerper'), 'gaeste-schatten', { nurSchatten: true }), listen = [nah.koerper, ...nah.kopf, fern.koerper, ...fern.kopf, wurf];
-  for (const n of [...nFigur.m, ...nFigur.w, ...nDJ, ...listen]) { if (!n.nurSchatten) szene.add(n.mesh); if (n.zwilling && !n.zwilling.userData.aus) schatten.szene.add(n.zwilling); }
+  for (const n of [...nFigur.m, ...nFigur.w, ...nDJ, ...nYeti, ...listen]) { if (!n.nurSchatten) szene.add(n.mesh); if (n.zwilling && !n.zwilling.userData.aus) schatten.szene.add(n.zwilling); }
   const umriss = Object.fromEntries(['m', 'w'].map((w) => [w, nFigur[w].map((n) => { const m = F.silhouette(n, w === 'w' ? [0.95, 0.46, 0.70] : [0.46, 0.55, 0.92]); szene.add(m); return m; })]));
   const zeige = (l, an) => { for (const n of l) { n.mesh.visible = an; n.zwilling.visible = an && !n.zwilling.userData.aus; } };
   S.figuren = { m: new Spieler(F, 0), w: new Spieler(F, N + 2, 0.955) }; S.spieler = S.figuren[q.get('figur') === 'w' ? 'w' : 'm']; S.partner = S.figuren[q.get('figur') === 'w' ? 'm' : 'w'];
   S.zeigeFiguren = (ich, partner) => { S.partnerDa = partner; for (const w of ['m', 'w']) zeige(nFigur[w], S.figuren[w] === S.spieler ? ich : partner); };
-  const gaeste = S.gaeste = new Gaeste(F, 2, N); S.lift = new Lift(daten, szene, schatten, F, 2); S.lift.abstand = ABSTAND;
+  const gaeste = S.gaeste = new Gaeste(F, 2, N); const yeti = S.yeti = new Yeti(S, F, N + 3); S.lift = new Lift(daten, szene, schatten, F, 2); S.lift.abstand = ABSTAND;
   const becher = new Mesh(alsGeometrie(roh('becher')), welt()); becher.name = 'becher'; becher.visible = false; becher.receiveShadow = true; becher.userData.ohneAO = true; const ziel = zeiger(1), ich = zeiger(0.24, true); szene.add(becher, ziel, ich);
   const zeichen = new Bodenzeichen(N + 120), funken = S.funken = new Funken(handy ? 260 : 340), flocken = schneefall(handy ? 170 : 260); szene.add(zeichen.mesh, funken.mesh, flocken);
 
@@ -106,6 +107,7 @@ async function spiele() {
     for (const [i, m] of schranken.entries()) { const offen = Z.name === 'LIFT' && s.welt.x < -32 ? 1 : 0; m.userData.o = (m.userData.o ?? 0) + (offen - (m.userData.o ?? 0)) * (1 - Math.exp(-dt * 4)); m.rotation.z = m.userData.o * 1.35; void i; }
     if (S.partnerDa) S.partner.zeichne(S.t, takt, dt); s.zeichne(S.t, takt, dt);
     becher.visible = s.becherK > 0.02; if (becher.visible) { F.punkt('unterarmR', -0.045 * s.groesse, -0.285, 0.055, P0); becher.position.set(P0.x, P0.y + 0.02, P0.z); becher.rotation.y = s.dreh + Math.PI * 0.85; becher.scale.setScalar(Math.min(1, s.becherK * 1.4)); if (!S.ruhig && Math.random() < dt * 5) funken.neu(P0.x, P0.y + 0.13, P0.z, 0, 0.28, 0, 0.9, 0.09, 1); }
+    yeti.update(dt, S.t); zeige(nYeti.slice(0, 1), !!yeti.wo); zeige(nYeti.slice(1, 2), yeti.wo === 'lift'); zeige(nYeti.slice(2), yeti.wo === 'hang' || yeti.wo === 'party');
     if (b === 'b' || b === 'p') { zeichneDJ(F, 1, S.t, takt); gaeste.update(dt, S.t, takt, s); } F.fertig();
     // Bild nach oben schieben, wenn Karte, Knopf oder Hinweis unten Platz brauchen: die Figur bleibt sichtbar
     let vz = 0; const w = s.welt; if (Z.name !== 'WAHL') { V.set(w.x, w.y, w.z).project(kamera.k); const fx = V.x * 0.5 + 0.5, fy = 0.5 - V.y * 0.5 + (kamera.versatz || 0); for (const [l, o, re] of ui.unten) if (fx > l - 0.05 && fx < re + 0.05) vz = Math.max(vz, clamp(fy - o + 0.05, 0, 0.5)); }
@@ -118,7 +120,8 @@ async function spiele() {
     // Bass der Boxen, Atem, Bodenzeichen
     const f = ((takt % 1) + 1) % 1; bass.value = Math.exp(-f * 7) * (1 - Math.exp(-f * 60)) * 1.2;
     atemZeit -= dt; if (atemZeit < 0 && qual.werte.schnee) { atemZeit = 0.16; if (b === 'p' || b === 'b') { const g = gaeste.g[(Math.random() * gaeste.anzahl) | 0]; if (Math.random() < 0.55) funken.atem({ x: g.x + g.ox + Math.sin(g.dreh) * 0.2, y: 1.53, z: g.z + g.oz + Math.cos(g.dreh) * 0.2 }, g.dreh); } }
-    zeichen.start(); const sy = s.basis ? null : s.y;
+    zeichen.start(); const sy = s.basis ? null : s.y, yg = yeti.gast;
+    if (yeti.wo === 'lift' || yeti.wo === 'hang') zeichen.zeichne(yeti.ort.x, yeti.ort.y + 0.25, yeti.ort.z, 0.8, 0.8, 0, 0, 0.55); else if (yeti.wo) zeichen.zeichne(yg.x + yg.ox, 0.03, yg.z + yg.oz, 0.75, 0.75, 0, 0, 0.62);
     if (S.partnerDa) zeichen.zeichne(S.partner.x, S.partner.y + 0.05, S.partner.z, 0.46, 0.46, 0, 0, 0.62);
     if (sy !== null) { zeichen.zeichne(s.x, sy + 0.05, s.z, 0.46, 0.46, 0, 0, 0.62); if (b === 'p' || (b === 'b' && s.x > -4)) zeichen.zeichne(s.x, sy + 0.05, s.z, 0.62, 0.62, 0, s === S.figuren.w ? 4 : 3, 0.75 * smooth(-3, 2, s.x)); }
     if (b === 'p' || b === 'b') { for (let i = 0; i < gaeste.anzahl; i++) { const g = gaeste.g[i]; zeichen.zeichne(g.x + g.ox, 0.03, g.z + g.oz, 0.42, 0.42, 0, 0, 0.55); } zeichen.zeichne(DJ.x + 0.72, 0.03, DJ.z, 0.45, 0.45, 0, 0, 0.55); }

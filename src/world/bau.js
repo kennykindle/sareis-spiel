@@ -9,6 +9,8 @@ import * as P from './props.js';
 import * as L from './lift.js';
 import { createDorf } from './dorf.js';
 import { koerper, kopf, schattenkoerper, KOEPFE, koerperFern, kopfFern } from '../characters/figure.js';
+import { yetiKoerper, yetiKopf } from '../characters/yeti-bau.js';
+import { YETI_ORT, YETI_TANNEN } from './versteck.js';
 
 const T = Geo.T, RY = Geo.RY;
 const setz = (g, x, z, dy, f, dreh = 0) => { g.push(T(x, hoehe(x, z) + dy, z), RY(dreh)); f(); g.pop(); };
@@ -54,6 +56,8 @@ const BAU = {
     }
     // Talseite des Lifts: lockere Gruppen, damit es während der Fahrt links und rechts etwas zu sehen gibt
     for (let i = 0, n = 0; i < 900 && n < 34; i++) { const x = -188 + r() * 128, z = achse(x) + 10.5 + r() * r() * 26; if (bahn(x, z) < 2.4 || x < -176 && z < 24 || noise(x * 0.06, z * 0.05, 97) < -0.05) continue; const q = W[Math.min(3, Math.floor((x + 196) / 35))]; if (q.some((p) => Math.hypot(p.x - x, p.z - z) < 3.1)) continue; n++; q.push({ x, y: hoehe(x, z), z, s: 0.6 + r() * 0.5, dreh: r() * 6.28, hoch: 0.95 + r() * 0.25 }); }
+    // Baumgruppe um das Versteck des Yetis
+    YETI_TANNEN.forEach(([dx, dz, s], i) => { const x = YETI_ORT[0] + dx, z = YETI_ORT[1] + dz; W[Math.min(3, Math.floor((x + 196) / 35))].push({ x, y: hoehe(x, z), z, s, dreh: i * 1.9, hoch: 1.05 }); });
     // einzelne Tannen im Dorf
     const D = []; for (const [x, z, s] of [[-212, -46, 0.9], [-186, -44, 1.1], [-203, -71, 1], [-240, -52, 1], [-222, -76, 0.9], [-247, -22, 0.8], [-245, -14, 0.65], [-176, -40, 1.2], [-172, -34, 1], [-166, -40, 1.1], [-182, -70, 1], [-236, -84, 1.1], [-252, 6, 0.8], [-262, -28, 1], [-254, 18, 0.9]]) D.push({ x, y: hoehe(x, z), z, s, dreh: r() * 6 });
     return [
@@ -113,6 +117,7 @@ const BAU = {
     const o = [netz('koerper-spieler', (g) => Object.assign(g, koerper({ detail: true, weit: true, seed: 1 }))), netz('koerper-spielerin', (g) => Object.assign(g, koerper({ detail: true, weit: true, seed: 4, frau: true }))), netz('koerper-dj', (g) => Object.assign(g, koerper({ detail: true, seed: 2 }))), netz('koerper-gast', (g) => Object.assign(g, koerper({ detail: false, seed: 3 })))];
     o.push({ name: 'schattenkoerper', roh: schattenkoerper().roh() }, { name: 'koerper-fern', roh: koerperFern().roh() }, { name: 'kopf-spielerin', roh: kopf({ art: 'muetze', brille: 'ski', langesHaar: true }).roh() });
     o.push({ name: 'kopf-spieler', roh: kopf({ art: 'muetze', brille: 'ski' }).roh() }, { name: 'kopf-dj', roh: kopf({ art: 'kurz', brille: 'sonne', hoerer: true }).roh() });
+    o.push({ name: 'koerper-yeti', roh: yetiKoerper().roh() }, { name: 'kopf-yeti', roh: yetiKopf().roh() }, { name: 'kopf-yeti-party', roh: yetiKopf({ brille: true }).roh() });
     KOEPFE.forEach((k, i) => o.push({ name: 'kopf-' + i, roh: kopf(k, false, i + 1).roh() }, { name: 'kopf-fern-' + i, roh: kopfFern(k).roh() })); return o;
   },
 

@@ -5,7 +5,7 @@ const MP3 = Object.values(import.meta.glob('/assets/audio/party.mp3', { query: '
 const K = CONFIG.musik;
 // Eigener House-Track aus tools/track.mjs: 32 Takte. Vorn und hinten steht je eine Viertelsekunde Überlappung, darum ist der Loop auch als MP3 nahtlos.
 // start: Der Höhepunkt des Tracks fällt so ungefähr auf die Ankunft an der Party.
-const TRACK = { url: trackUrl, bpm: 122, sek: (32 * 4 * 60) / 122, rand: 0.25, start: (6 * 4 * 60) / 122 };
+const TRACK = { url: trackUrl, bpm: 124, sek: (32 * 4 * 60) / 124, rand: 0.25, start: (6 * 4 * 60) / 124 };
 
 // iPhone und iPad (neuere iPads geben sich als Mac aus)
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -69,6 +69,14 @@ export class Ton {
     if (!this.ctx || this.ctx.state !== 'running' || !K.erfolg) return; const c = this.ctx, jetzt = c.currentTime, D = this.duck?.gain, lang = alles ? 0.7 : 0.45;
     if (D) { D.cancelScheduledValues(jetzt); D.setTargetAtTime(0.5, jetzt, 0.03); D.setTargetAtTime(1, jetzt + lang + 0.1, 0.22); }
     (alles ? [523.25, 659.25, 783.99, 1046.5] : [659.25, 783.99, 1046.5]).forEach((f, i) => { const t = jetzt + 0.02 + i * 0.095; for (const [typ, fak, h] of [['triangle', 1, 0.44], ['sine', 2, 0.13]]) { const o = c.createOscillator(), g = c.createGain(); o.type = typ; o.frequency.value = f * fak; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(h * K.erfolg, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + lang); o.connect(g).connect(this.haupt); o.start(t); o.stop(t + lang + 0.05); } });
+  }
+  /** Ruf des Yetis: tiefes «Hu-huu» mit Gleiten nach oben. laut: bei der Landung auf der Terrasse, ein Ton mehr */
+  yeti(laut) {
+    if (!this.ctx || this.ctx.state !== 'running' || !K.erfolg) return; const c = this.ctx, t0 = c.currentTime + 0.03, h = K.erfolg * (laut ? 0.42 : 0.2), tp = c.createBiquadFilter(); tp.type = 'lowpass'; tp.frequency.value = 1100; tp.Q.value = 1.5; tp.connect(this.haupt);
+    for (const [ab, von, bis, lang] of laut ? [[0, 262, 330, 0.16], [0.2, 330, 415, 0.16], [0.4, 392, 554, 0.5]] : [[0, 262, 330, 0.18], [0.26, 330, 440, 0.5]]) for (const [typ, fak, k] of [['triangle', 1, 1], ['sine', 2, 0.25]]) {
+      const o = c.createOscillator(), g = c.createGain(), t = t0 + ab; o.type = typ; o.frequency.setValueAtTime(von * fak, t); o.frequency.exponentialRampToValueAtTime(bis * fak, t + lang * 0.45); o.frequency.exponentialRampToValueAtTime(bis * 0.94 * fak, t + lang);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(h * k, t + 0.035); g.gain.setValueAtTime(h * k, t + lang * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + lang); o.connect(g).connect(tp); o.start(t); o.stop(t + lang + 0.05);
+    }
   }
   klack() { this.klang('bandpass', 900, 3, 0.8, 0.09); this.klang('lowpass', 260, 1, 0.9, 0.16, 0.6); }
 }

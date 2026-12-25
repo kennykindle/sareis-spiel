@@ -22,7 +22,7 @@ Danach im Browser <http://localhost:5173> öffnen. Zum Testen am Handy im gleich
 2. In [`src/config.js`](src/config.js) unter `musik` das Tempo `BPM` eintragen, damit die Gäste im Takt tanzen. Beginnt der erste Schlag nicht ganz am Anfang, die Sekunden bis dahin bei `START_OFFSET` eintragen.
 3. Neu bauen (siehe unten).
 
-Ohne `party.mp3` spielt der mitgelieferte House-Track `assets/audio/house-track.mp3`. Er ist komplett selbst erzeugt, ohne Samples und ohne fremden Song. Wer daran schrauben will: [`tools/track.mjs`](tools/track.mjs) ändern und `node tools/track.mjs` starten (braucht ffmpeg). Wie laut der Klang beim Erledigen einer Aufgabe ist, steht in `src/config.js` bei `erfolg`.
+Ohne `party.mp3` spielt der mitgelieferte House-Track `assets/audio/house-track.mp3` (Disco House, 124 BPM). Er ist komplett selbst erzeugt, ohne Samples und ohne fremden Song. Wer daran schrauben will: [`tools/track.mjs`](tools/track.mjs) (Noten und Mischung) oder [`tools/studio.mjs`](tools/studio.mjs) (Instrumente) ändern und `node tools/track.mjs` starten (braucht ffmpeg). Wie laut der Klang beim Erledigen einer Aufgabe ist, steht in `src/config.js` bei `erfolg`.
 
 Auf dem iPhone spielt der Ton auch, wenn der Stummschalter eingeschaltet ist (`medien()` in `src/systems/audio.js`). Laut und leise geht wie immer über die Lautstärketasten, ganz aus über den Lautsprecherknopf im Spiel.
 
@@ -33,6 +33,10 @@ Alles steht in [`src/config.js`](src/config.js): `TICKET_URL`, `WEBSITE_URL`, al
 ## Tageszeit
 
 Das Spiel zeigt die Zeit kurz vor Sonnenuntergang. Sonnenstand, Licht, Himmel und Schneefarben stehen zusammen in [`src/world/farben.js`](src/world/farben.js) unter «Licht im Spiel».
+
+## Easter Egg: der Yeti
+
+Während der Liftfahrt schaut links zwischen den Tannen ein Yeti hervor und winkt ab und zu. 45 Sekunden nach der Ankunft oben kommt er von selbst über die Kuppe hinter dem DJ, stapft den Hang herunter, springt übers Geländer und tanzt mit. Man muss nichts antippen, und Punkte gibt es dafür keine. Wann er kommt, steht in `src/config.js` unter `yetiNach` (Sekunden), seine Texte unter `yeti` und `yetiSpruch`, sein Versteck in `src/world/versteck.js`.
 
 ## Schrift und Logo
 

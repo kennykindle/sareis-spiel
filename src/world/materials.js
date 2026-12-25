@@ -104,6 +104,7 @@ const SCHATTEN_PROBEN = 12;
 
 /** Kann die Grafik Tiefen direkt beim Lesen vergleichen? Der iPhone-Simulator kann es nicht und meldet überall Schatten. Dann vergleicht der Shader selbst */
 export const TIEFENVERGLEICH = (() => {
+  if (typeof location === 'undefined') return true; // in Tests ohne Browser
   if (new URLSearchParams(location.search).get('schatten') === 'hand') return false;
   try {
     const c = document.createElement('canvas'); c.width = c.height = 2; const g = c.getContext('webgl2'); if (!g) return true;

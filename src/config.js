@@ -35,6 +35,8 @@ export const CONFIG = {
     karteTitel: '100 Punkte! Fehlt nur noch dein Ticket.',             // Titel der Ticketkarte, sie erscheint erst nach allen Aufgaben
     karteInfo: 'Sa, 27. Februar 2027 · 13.00–19.30 Uhr · CHF 50.– inkl. Berg- und Talfahrt · ab 18', // Eventangaben
     ticket: 'Ticket holen',                                            // Hauptknopf
+    yeti: 'Huhu!',                                                     // Easter Egg: Ausruf des Yetis, wenn er auf der Terrasse landet
+    yetiSpruch: '«Party? Bin dabei!»',                                 // Easter Egg: was er dazu sagt
     nochmals: 'Nochmals spielen',                                      // kleiner Knopf neben dem Ticket
   },
 
@@ -59,14 +61,15 @@ export const CONFIG = {
 
   // --- Tempo ----------------------------------------------------------------
   tempo: {
-    laufenTal: 3.4,       // Laufgeschwindigkeit im Tal in Metern pro Sekunde
-    laufenBerg: 3.6,      // Laufgeschwindigkeit oben
+    laufenTal: 3.57,      // Laufgeschwindigkeit im Tal in Metern pro Sekunde
+    laufenBerg: 3.78,     // Laufgeschwindigkeit oben
     liftSekunden: 11.7,   // Dauer der Liftfahrt
     ueberspringenAb: 3,   // nach so vielen Sekunden erscheint «Überspringen»
     karteNach: 2.4,       // Sekunden von der letzten geschafften Aufgabe bis zur Ticketkarte
+    yetiNach: 45,         // Easter Egg: so viele Sekunden nach der Ankunft oben kommt der Yeti aus den Bergen
     pfeilNach: 6,         // nach so vielen Sekunden Stillstand zeigt ein Pfeil den Weg
   },
 
   // --- Party ----------------------------------------------------------------
-  gaeste: 112,            // Anzahl Gäste auf der Terrasse (112 = gut gefüllt, der Weg zur Bar bleibt frei; 180 = sehr voll, höchstens 240); auf schwachen Handys automatisch weniger
+  gaeste: 125,            // Anzahl Gäste auf der Terrasse (125 = gut gefüllt, vor dem DJ dichter, der Weg zur Bar bleibt frei; 180 = sehr voll, höchstens 240); auf schwachen Handys automatisch weniger
 };

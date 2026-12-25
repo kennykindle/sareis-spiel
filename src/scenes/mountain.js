@@ -60,7 +60,7 @@ export const party = (S) => ({
   },
   /** Getränk holen: an die Theke treten, zugreifen, Tasse nehmen */
   hole(dt) {
-    const s = S.spieler; if (!this.da) { this.da = s.folge(dt, 2.6); if (!this.da) return; }
+    const s = S.spieler; if (!this.da) { this.da = s.folge(dt, 2.73); if (!this.da) return; }
     this.holt += dt; const t = this.holt; s.gang(dt, 0, 0, 0); s.dreheZu(Math.PI, dt, 9); s.greift = t > 0.25 && t < 1.05; if (t > 0.8) s.becher = true;
     if (t > 1.35) { this.holt = 0; s.vx = s.vz = 0; S.missionen.geschafft('bar'); }
   },

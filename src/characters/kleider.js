@@ -6,6 +6,8 @@ export const SPIELFIGUR = { rumpf: Z.blau, oberarm: Z.blau, unterarm: Z.blau, ob
 const PINK = ziel('#D62976');
 export const SPIELERIN = { ...SPIELFIGUR, rumpf: PINK, oberarm: PINK, unterarm: PINK, oberbein: ziel('#97acce'), unterbein: ziel('#97acce'), haar: Z.blond, detail: Z.weiss };
 export const DJ_KLEID = { rumpf: Z.anthrazit, oberarm: Z.anthrazit, unterarm: Z.anthrazit, oberbein: Z.schwarz, unterbein: Z.schwarz, muetze: Z.schwarz, haut: Z.hell, haar: Z.dbraun, schuh: Z.weiss, detail: Z.grau, streifen: Z.blau };
+const FELL = ziel('#dbe7ff'), EIS = ziel('#79b3d6');
+export const YETI = { rumpf: FELL, oberarm: FELL, unterarm: FELL, oberbein: FELL, unterbein: FELL, muetze: Z.orange, haut: EIS, haar: FELL, schuh: EIS, detail: Z.weiss, streifen: Z.orange };
 const JACKEN = ['rot', 'orange', 'gelb', 'gruen', 'tuerkis', 'beige', 'weiss', 'mint', 'bordeaux', 'petrol', 'violett', 'orange', 'gelb', 'tuerkis', 'rot', 'creme'], HOSEN = ['anthrazit', 'schwarz', 'beige', 'creme', 'bordeaux', 'petrol', 'oliv', 'gelb', 'rot', 'violett', 'braun', 'anthrazit'], MUETZEN = ['rot', 'gelb', 'pink', 'tuerkis', 'orange', 'gruen', 'schwarz', 'creme', 'violett', 'mint'];
 /** Kleidung für Gast i */
 export function gastKleid(i) {

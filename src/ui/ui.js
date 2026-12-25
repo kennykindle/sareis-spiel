@@ -59,7 +59,9 @@ export function baueUI(tun) {
     wahl(an) { zeige('#wahl', an); if (!an && $('#wahl').contains(document.activeElement)) document.activeElement.blur(); },
     /** Ort, Aufgabe und Punktestand oben links */
     stand(m) { zeige('#stand', !!m); if (!m) return; $('#ort span').textContent = m.ort; $('#punkte').innerHTML = `<b>${m.punkte}</b>/${m.max} ${html(T.punkte)}`; if ($('#aufgabe').textContent !== m.aufgabe) $('#aufgabe').textContent = m.aufgabe; [...$('#balken').children].forEach((e, i) => { e.classList.toggle('voll', i < m.nr); e.classList.toggle('dran', i === m.nr); }); },
-    lob(text, punkte) { clearTimeout(lobUhr); if (!text) { zeige('#lob', false); return; } $('#lob b').textContent = '+' + punkte; $('#lob span').textContent = text; zeige('#lob', true); lobUhr = setTimeout(() => zeige('#lob', false), 2600); },
+    /** punkte: Zahl oder ein kurzer Ausruf */
+    lob(text, punkte) { clearTimeout(lobUhr); if (!text) { zeige('#lob', false); return; } $('#lob b').textContent = typeof punkte === 'number' ? '+' + punkte : punkte; $('#lob span').textContent = text; zeige('#lob', true); lobUhr = setTimeout(() => zeige('#lob', false), 2600); },
+    lobFrei: () => $('#lob').classList.contains('zu'),
     start: (an) => zeige('#start', an), ueber: (an) => zeige('#ueber', an), blende: (an) => $('#blende').classList.toggle('an', an),
     /** welcher: 'lift', 'bar' oder 'tanz'; leer blendet den Hinweis aus */
     hinweis(welcher) { if (welcher) { const [bild, text, hilfe] = HINWEISE[welcher](); $('#hinweis').classList.toggle('hoch', welcher === 'tanz'); $('#hinweis').innerHTML = `${bild}<div><b>${html(text)}</b>${hilfe ? `<span>${html(hilfe)}</span>` : ''}</div>`; } zeige('#hinweis', !!welcher); },

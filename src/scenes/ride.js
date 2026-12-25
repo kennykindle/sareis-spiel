@@ -15,16 +15,16 @@ export const kameraLift = (S) => (o, h) => { const s = S.lift.sFahrt; seil(s, o1
 
 export const lift = (S) => ({
   beginn(sofort) {
-    S.missionen.sei(CONFIG.texte.ortLift); S.eingabe.schalte(false); const L = S.lift, s = S.spieler; this.phase = 'gehen'; this.t = 0; this.fahrt = 0; this.schnell = false; L.meinZu = 0; L.sFahrt = S_EINSTIEG; this.ueber = false; this.berg = false;
+    S.missionen.sei(CONFIG.texte.ortLift); S.eingabe.schalte(false); const L = S.lift, s = S.spieler; this.phase = 'gehen'; this.t = 0; this.fahrt = 0; this.schnell = false; L.meinZu = 0; L.sFahrt = S_EINSTIEG; this.ueber = false; this.berg = false; S.yeti.neu();
     if (sofort) { S.bereich('t'); s.setze(EINSTIEG_X, TAL_Y, SPUR + SITZ.z, Math.PI / 2); s.weg = []; S.kamera.wechsle(kameraTal(S), 0); }
     else s.weg = [[-207.8, 4.72], [-206.2, 4.72], [-203.2, 3.5], [EINSTIEG_X, SPUR + SITZ.z]].filter(([x]) => x > s.x + 0.4 || x > -207);
     let l = 0, x = s.x, z = s.z; for (const p of s.weg) { l += Math.hypot(p[0] - x, p[1] - z); [x, z] = p; }
-    this.T = l / 3.7 + 0.85; this.d = L.waehle(Math.max(4, this.T * 0.9)); this.T = Math.max(this.T, this.d / 6.2); this.v0 = L.v; S.ton.klack();
+    this.T = l / 3.89 + 0.85; this.d = L.waehle(Math.max(4, this.T * 0.9)); this.T = Math.max(this.T, this.d / 6.2); this.v0 = L.v; S.ton.klack();
   },
   update(dt) {
     const L = S.lift, s = S.spieler; this.t += dt;
     if (this.phase === 'gehen') {
-      if (s.folge(dt, 3.9)) s.dreheZu(Math.PI / 2, dt, 7);
+      if (s.folge(dt, 4.1)) s.dreheZu(Math.PI / 2, dt, 7);
       // Der Sessel kommt genau dann von hinten, wenn die Figur bereit steht (Hermite-Kurve)
       const u = Math.min(1, this.t / this.T), h = (q) => { const q2 = q * q, q3 = q2 * q; return (q3 - 2 * q2 + q) * this.v0 * this.T + (-2 * q3 + 3 * q2) * this.d + (q3 - q2) * V0 * this.T; }; L.v = dt > 0 ? (h(u) - (this.gef || 0)) / dt : 0; this.gef = h(u);
       if (this.t > this.T - 1.2 && !this.kam) { this.kam = true; S.kamera.wechsle(kameraLift(S), S.ruhig ? 1.6 : 3.4); }
@@ -48,7 +48,7 @@ export const lift = (S) => ({
     // aufstehen und weglaufen, der Sessel fährt unter der Hülle weiter
     this.tr += dt; const a = smooth(0, 0.5, this.tr); s.sitz = 1 - a; s.y = lerp(s.y, 0.02, Math.min(1, dt * 9 + a * 0.2)); L.v = lerp(L.v, LEERLAUF, 1 - Math.exp(-dt * 1.4));
     if (!this.berg) { this.berg = true; S.kameraBerg(S.ruhig ? 1.2 : 2.6); }
-    if (s.folge(dt, this.tr < 0.25 ? 1.4 : 3.7)) S.zustand.wechsle('BERG');
+    if (s.folge(dt, this.tr < 0.25 ? 1.47 : 3.89)) S.zustand.wechsle('BERG');
   },
   /** Schnelldurchlauf unter einer kurzen Dunstblende */
   ueberspringen() { if (this.phase !== 'fahrt' || this.schnell || this.fahrt > SEKUNDEN - 3) return; this.schnell = true; this.ueber = false; S.ui.ueber(false); S.ui.blende(true); this.faktor = (SEKUNDEN - 1.2 - this.fahrt) / 0.75; },
