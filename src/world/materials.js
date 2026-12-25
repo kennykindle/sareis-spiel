@@ -189,13 +189,13 @@ const FRAG_LICHT = /* glsl */`
     float a = clamp(ao, 0.0, 1.0); bool istSchnee = art == 3 || art == 6;
     vec3 wn = inverseTransformDirection(normal, viewMatrix);
     float w = 0.5 + 0.5 * dot(wn.xz, normalize(uSonne.xz)), o = max(0.0, wn.y), u = max(0.0, -wn.y);
-    vec3 seite = mix(uKaltL, uWarmL, w); if (istSchnee) seite = mix(vec3(0.30, 0.34, 0.86), vec3(0.95, 0.62, 0.48), w);
-    vec3 amb = seite * (1.0 - o * o - u * u) + uHimmelL * (istSchnee ? uSchneeHimmel : vec3(1.0)) * o * o + (istSchnee ? vec3(0.56, 0.50, 0.74) : uBodenL) * u * u;
+    vec3 seite = mix(uKaltL, uWarmL, w); if (istSchnee) seite = mix(vec3(0.42, 0.51, 0.92), vec3(0.72, 0.70, 0.74), w);
+    vec3 amb = seite * (1.0 - o * o - u * u) + uHimmelL * (istSchnee ? uSchneeHimmel : vec3(1.0)) * o * o + (istSchnee ? vec3(0.58, 0.60, 0.78) : uBodenL) * u * u;
     vec3 aoF = pow(vec3(max(a, 0.04)), istSchnee ? vec3(0.75, 0.68, 0.55) : 1.35 - 0.5 * clamp(alb, 0.0, 1.0));
     reflectedLight.indirectDiffuse = alb * amb * aoF; reflectedLight.directDiffuse *= mix(1.0, a, 0.25) * dynSchatten(vWp, wn);
     if (istSchnee) { float nl = max(0.001, dot(wn, uSonne)); reflectedLight.directDiffuse *= uSchneeSonne * (0.50 * (1.0 - exp(-nl * ${F.SCHNEE_STREU.toFixed(1)})) / nl);
-      // wo die Sonne hinkommt, überstrahlt sie das Blau des Himmels: Schnee wird golden statt rosa
-      reflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(1.0, 0.99, 0.76), clamp(reflectedLight.directDiffuse.r * 2.2, 0.0, 1.0)); }
+      // wo die Sonne hinkommt, überstrahlt sie das Blau des Himmels: Schnee bleibt weiss mit einem Hauch Wärme
+      reflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(1.0, 1.0, 0.94), clamp(reflectedLight.directDiffuse.r * 2.2, 0.0, 1.0)); }
   }`;
 const FRAG_ENDE = /* glsl */`
   {

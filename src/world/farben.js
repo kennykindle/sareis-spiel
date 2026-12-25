@@ -52,9 +52,9 @@ export const SONNENLICHT = [2.75, 1.16, 0.34], HIMMEL = [0.86, 0.70, 0.94], BODE
 /** Seitliches Umgebungslicht: zur Sonne hin warm (Schnee strahlt zurück), abgewandt kühl */
 export const SEITE_WARM = [0.92, 0.58, 0.42], SEITE_KALT = [0.40, 0.40, 0.76];
 /** Himmel und Dunst, als Farben im fertigen Bild */
-export const LUFT = { zenit: '#5f83c6', mitte: '#f2b592', horizont: '#ffb668', dunst: '#eeb08a' };
+export const LUFT = { zenit: '#5f83c6', mitte: '#f2b592', horizont: '#ffb668', dunst: '#ecd3cb' };
 /** Ebener Schnee in der Sonne und im Schatten, als Farben im fertigen Bild */
-const SCHNEE = { hell: '#f8c184', dunkel: '#7d87c2' };
+const SCHNEE = { hell: '#f0eceb', dunkel: '#8f9fd2' };
 
 /** Umgebungslicht am Tag für eine Normale; gleiche Formel wie im Shader (materials.js) */
 export const umgebung = (n) => {
@@ -83,6 +83,6 @@ export function ziel(hex, lage = 'front') {
 export const ALBEDO_SCHNEE = [0.90, 0.905, 0.92];
 const hell = invAces(SCHNEE.hell), dunkel = invAces(SCHNEE.dunkel);
 /** Schnee streut Licht im Inneren: eigene Faktoren für Sonne und Himmel. streu: wie viel Licht auch bei flachem Einfall ankommt */
-export const SCHNEE_STREU = 5, streu = (nl) => 0.5 * (1 - Math.exp(-nl * SCHNEE_STREU));
+export const SCHNEE_STREU = 8, streu = (nl) => 0.5 * (1 - Math.exp(-nl * SCHNEE_STREU));
 export const SCHNEE_SONNE = hell.map((v, i) => Math.max(0, (v - dunkel[i]) / (ALBEDO_SCHNEE[i] * SONNENLICHT[i] * streu(SONNE[1]))));
 export const SCHNEE_HIMMEL = dunkel.map((v, i) => v / (ALBEDO_SCHNEE[i] * HIMMEL[i]));

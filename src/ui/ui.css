@@ -24,7 +24,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 #ton svg{width:24px;height:24px;display:block}#ton .aus{display:none}#ton[aria-pressed=false] .aus{display:inline}#ton[aria-pressed=false] .wellen{display:none}
 /* Startbild */
 #start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:calc(20px + var(--so)) calc(22px + var(--sr)) calc(20px + var(--su)) calc(22px + var(--sl));transition:opacity .5s,visibility .5s}
-#start::before{content:'';position:absolute;inset:0 0 38%;z-index:-1;background:linear-gradient(rgba(255,233,214,.92),rgba(255,230,208,.76) 46%,rgba(255,230,208,0))}
+#start::before{content:'';position:absolute;inset:0 0 38%;z-index:-1;background:linear-gradient(rgba(255,238,224,.92),rgba(255,245,238,.74) 46%,rgba(255,250,247,0))}
 #start.zu,.zu{opacity:0;visibility:hidden}
 #start h1{margin:52px 0 0;font-weight:700;font-size:clamp(38px,12.4vw,60px);line-height:.88;letter-spacing:-.065em;text-transform:uppercase;font-feature-settings:'case','kern';color:var(--anthrazit);text-wrap:balance}
 #start h1 span{display:block}#start h1 span:first-child{white-space:nowrap}
@@ -34,7 +34,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 #start img.logo{max-width:min(70vw,420px);max-height:22vh;display:block;margin-top:44px}
 /* Figurenwahl */
 #wahl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(20px + var(--so)) calc(16px + var(--sr)) calc(4.5vh + var(--su)) calc(16px + var(--sl));transition:opacity .4s,visibility .4s}
-#wahl::before{content:'';position:absolute;inset:0 0 auto;height:34%;background:linear-gradient(rgba(255,236,219,.95) 38%,rgba(255,236,219,0));pointer-events:none}#wahl h2{position:relative;margin:56px 0 0;font-weight:700;font-size:clamp(30px,9vw,44px);line-height:.9;letter-spacing:-.06em;text-transform:uppercase;font-feature-settings:'case','kern';text-align:center}
+#wahl::before{content:'';position:absolute;inset:0 0 auto;height:34%;background:linear-gradient(rgba(255,243,233,.95) 38%,rgba(255,248,243,0));pointer-events:none}#wahl h2{position:relative;margin:56px 0 0;font-weight:700;font-size:clamp(30px,9vw,44px);line-height:.9;letter-spacing:-.06em;text-transform:uppercase;font-feature-settings:'case','kern';text-align:center}
 #wahl .paar{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(420px,100%)}#wahl .paar .knopf{padding:12px 10px}
 /* Ort, Aufgabe und Punkte */
 #stand{position:absolute;top:calc(12px + var(--so));left:calc(12px + var(--sl));width:var(--hud);background:rgba(255,255,255,.95);border-radius:16px;padding:10px 14px 12px;box-shadow:0 4px 18px rgba(30,40,80,.18);transition:opacity .4s,visibility .4s}
@@ -86,7 +86,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 /* sehr schmale Handys: Ort und Punkte müssen nebeneinander passen */
 @media (max-width:374px){:root{--hud:calc(100vw - 78px)}#stand{padding-left:11px;padding-right:11px}#stand .oben{font-size:12px;gap:6px}#ort{gap:4px}}
 /* Blende, Meldung, Debug, Ersatzseite */
-#blende{position:absolute;inset:0;background:#f7dcc6;opacity:0;transition:opacity .28s}#blende.an{opacity:1}
+#blende{position:absolute;inset:0;background:#f8f1ec;opacity:0;transition:opacity .28s}#blende.an{opacity:1}
 #meldung{position:absolute;inset:auto 16px 40%;text-align:center;font-weight:700;transition:opacity .3s,visibility .3s}#meldung span{display:inline-block;background:#fff;padding:14px 20px;border-radius:14px}
 #debug{position:absolute;left:8px;top:calc(8px + var(--so));font:12px/1.45 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.72);color:#fff;padding:8px 10px;border-radius:8px;white-space:pre;z-index:9}#debug-karte{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.85);border-radius:8px}
 #ersatz{position:fixed;inset:0;z-index:40;background:#f7dcc6 center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + var(--su))}#ersatz div{background:#fff;border-radius:18px;padding:20px;max-width:560px;width:100%}#ersatz h1{margin:0 0 8px;font:700 30px/.92 var(--schrift);letter-spacing:-.06em;text-transform:uppercase}#ersatz p{margin:0 0 14px;line-height:1.4}
